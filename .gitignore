@@ -34,3 +34,4 @@ build/
 
 # Perfil local con credenciales de desarrollo (no subir al repositorio)
 src/main/resources/application-local.properties
+.env
