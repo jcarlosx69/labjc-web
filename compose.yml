@@ -1,0 +1,22 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: labjc-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: labjc_db
+      MARIADB_USER: labjc
+      MARIADB_PASSWORD: labjc
+    ports:
+      - "3306:3306"
+    volumes:
+      - labjc_data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  labjc_data:
