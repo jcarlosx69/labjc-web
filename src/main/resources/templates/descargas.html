@@ -10,6 +10,18 @@
     <header th:replace="~{layout :: header}"></header>
 
     <div class="container py-5">
+
+      <!-- Mensaje de aviso cuando se supera el límite de descargas -->
+      <!-- rateLimitExceeded lo inyecta GlobalExceptionHandler como flash attribute -->
+      <div class="alert alert-warning alert-dismissible fade show"
+           role="alert"
+           th:if="${rateLimitExceeded}">
+        ⚠️ <strong>Límite de descargas alcanzado.</strong>
+        Has superado el número máximo de descargas permitidas por minuto.
+        Por favor, espera un momento antes de continuar.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+      </div>
+
       <header class="mb-4 d-flex flex-wrap align-items-center gap-3">
         <div>
           <h1 class="mb-1">Descargas</h1>

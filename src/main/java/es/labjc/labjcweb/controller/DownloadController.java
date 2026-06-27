@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.io.IOException;
 import java.util.List;
+import es.labjc.labjcweb.exception.RateLimitExceededException;
 
 @Controller
 public class DownloadController {
@@ -72,9 +73,11 @@ public class DownloadController {
             }
         }
 
-        //Bloquea IPs que superan el límite de descargas o el intervalo mínimo
-        if(!rateLimiterService.isAllowed(ipAddress)) {
-            return ResponseEntity.status(429).build(); //429 Too Many Requests
+        // Bloquea IPs que superan el límite de descargas o el intervalo mínimo.
+        // Lanza excepción capturada por GlobalExceptionHandler que redirige
+        // a /descargas con un mensaje amigable en lugar de error 429 en blanco
+        if (!rateLimiterService.isAllowed(ipAddress)) {
+            throw new RateLimitExceededException("Límite de descargas superado para IP: " + ipAddress);
         }
 
         // Filtra bots conocidos por User-Agent para no contaminar las estadísticas
