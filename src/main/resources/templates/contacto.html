@@ -80,6 +80,14 @@
           ></textarea>
         </div>
 
+        <!-- HONEYPOT: campo trampa para bots -->
+        <!-- Oculto visualmente con CSS, un humano nunca lo ve ni lo rellena -->
+        <!-- Un bot que rellena todos los campos lo enviará con valor, delatándose -->
+        <div style="position: absolute; left: -9999px; opacity: 0;" aria-hidden="true">
+          <label for="website">No rellenar</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+
         <div class="text-center">
           <button type="submit" class="btn btn-primary btn-lg px-5">
             Enviar Mensaje

@@ -8,8 +8,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Controller
 public class ContactController {
@@ -25,18 +27,41 @@ public class ContactController {
         return "contacto"; // Devuelve /resources/templates/contacto.html
     }
 
+    // Lista de valores placeholder típicos que los bots envían sin modificar
+    private static final List<String> PLACEHOLDER_NAMES =
+            List.of("escribe tu nombre", "tu nombre", "your name", "nombre");
+    private static final List<String> PLACEHOLDER_EMAILS =
+            List.of("nombre@ejemplo.com", "email@ejemplo.com", "your@email.com", "ejemplo@ejemplo.com");
+
     // 2. Recibe los datos del formulario cuando el usuario lo envía
     @PostMapping("/contacto")
     public String submitContactForm(
-            @ModelAttribute("contactMessage") ContactMessage contactMessage) {
+            @ModelAttribute("contactMessage") ContactMessage contactMessage,
+            @RequestParam(name = "website", required = false) String honeypot) {
+
+        // Capa 1 — Honeypot: si el campo trampa tiene valor, es un bot
+        // Un humano nunca ve ni rellena este campo
+        if (honeypot != null && !honeypot.isBlank()) {
+            return "redirect:/contacto-exito"; // Silencioso: el bot cree que tuvo éxito
+        }
+
+        // Capa 2 — Validación de placeholders: rechaza envíos con valores por defecto
+        // El bot del registro enviό exactamente el texto del placeholder del campo
+        String name = contactMessage.getSenderName();
+        String email = contactMessage.getSenderEmail();
+
+        if (name == null || PLACEHOLDER_NAMES.contains(name.toLowerCase().trim())) {
+            return "redirect:/contacto-exito"; // Silencioso
+        }
+        if (email == null || PLACEHOLDER_EMAILS.contains(email.toLowerCase().trim())) {
+            return "redirect:/contacto-exito"; // Silencioso
+        }
 
         // Establece la fecha de envío
         contactMessage.setSentAt(LocalDateTime.now());
-        contactMessage.setRead(false);          // por si acaso
-
+        contactMessage.setRead(false);
         // Guarda el mensaje en la BBDD
         contactRepository.save(contactMessage);
-
         // Redirige al usuario a una página de "gracias"
         return "redirect:/contacto-exito";
     }
