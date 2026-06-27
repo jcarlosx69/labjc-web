@@ -51,17 +51,21 @@ public class DownloadController {
     public ResponseEntity<Resource> downloadFile(@PathVariable Long id,
             HttpServletRequest request) throws IOException {
 
-        // Obtiene la IP del cliente para registrarla en el log
-        // Cloudflare envía la IP real del usuario en el header X-Forwarded-For
-        // Si no está disponible (acceso directo), se usa getRemoteAddr() como fallback
-        String ipAddress = request.getHeader("X-Forwarded-For");
+        
+        // CF-Connecting-IP es el header más fiable con Cloudflare Tunnel,
+        // contiene directamente la IP real del visitante sin proxies intermedios
+        String ipAddress = request.getHeader("CF-Connecting-IP");
+
         if (ipAddress == null || ipAddress.isBlank()) {
-            ipAddress = request.getRemoteAddr();
-        } else {
-            // X-Forwarded-For puede contener varias IPs separadas por coma (proxies
-            // encadenados)
-            // La primera siempre es la del cliente original
-            ipAddress = ipAddress.split(",")[0].trim();
+            // Fallback: X-Forwarded-For puede contener varias IPs encadenadas,
+            // la primera es siempre la del cliente original
+            String forwarded = request.getHeader("X-Forwarded-For");
+            if (forwarded != null && !forwarded.isBlank()) {
+                ipAddress = forwarded.split(",")[0].trim();
+            } else {
+                // Último recurso: IP directa (siempre 127.0.0.1 con cloudflared)
+                ipAddress = request.getRemoteAddr();
+            }
         }
 
         // Filtra bots conocidos por User-Agent para no contaminar las estadísticas
