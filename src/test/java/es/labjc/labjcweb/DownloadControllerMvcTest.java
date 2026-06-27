@@ -7,9 +7,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 
 import java.util.List;
 
+import es.labjc.labjcweb.model.DownloadableApp;
+import es.labjc.labjcweb.repository.DownloadableAppRepository;
+import es.labjc.labjcweb.service.DownloadService;
+import es.labjc.labjcweb.service.RateLimiterService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +26,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import es.labjc.labjcweb.model.DownloadableApp;
-import es.labjc.labjcweb.repository.DownloadableAppRepository;
-import es.labjc.labjcweb.service.DownloadService;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -41,6 +42,18 @@ class DownloadControllerMvcTest {
 
     @MockBean
     private DownloadService downloadService;
+
+    //Mockeamos el rate limiter para que no interfiera en los tests
+    //En proucción si limita, pero en tests siempre permitimos la petición
+    @MockBean
+    private RateLimiterService rateLimiterService;
+
+    @BeforeEach
+    void configurarMocks(){
+        //El rate limiter siempre permite en tests pars on interferir
+        //con los códigos de respuesta que se están verificando
+        when(rateLimiterService.isAllowed(anyString())).thenReturn(true);
+    }
 
     // ── /descargas ────────────────────────────────────────────────────
 
