@@ -3,6 +3,7 @@ package es.labjc.labjcweb.controller;
 import es.labjc.labjcweb.model.DownloadableApp;
 import es.labjc.labjcweb.repository.DownloadableAppRepository;
 import es.labjc.labjcweb.service.DownloadService;
+import es.labjc.labjcweb.service.RateLimiterService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -29,6 +30,9 @@ public class DownloadController {
     @Autowired
     private DownloadService downloadService;
 
+    @Autowired
+    private RateLimiterService rateLimiterService;
+
     // Ruta externa configurable donde se guardan los archivos descargables
     @Value("${labjc.downloads.path}")
     private String downloadsPath;
@@ -51,7 +55,7 @@ public class DownloadController {
     public ResponseEntity<Resource> downloadFile(@PathVariable Long id,
             HttpServletRequest request) throws IOException {
 
-        
+
         // CF-Connecting-IP es el header más fiable con Cloudflare Tunnel,
         // contiene directamente la IP real del visitante sin proxies intermedios
         String ipAddress = request.getHeader("CF-Connecting-IP");
@@ -66,6 +70,11 @@ public class DownloadController {
                 // Último recurso: IP directa (siempre 127.0.0.1 con cloudflared)
                 ipAddress = request.getRemoteAddr();
             }
+        }
+
+        //Bloquea IPs que superan el límite de descargas o el intervalo mínimo
+        if(!rateLimiterService.isAllowed(ipAddress)) {
+            return ResponseEntity.status(429).build(); //429 Too Many Requests
         }
 
         // Filtra bots conocidos por User-Agent para no contaminar las estadísticas
