@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
     <title th:replace="~{layout :: title}">Descargas</title>
+    <th:block th:replace="~{layout :: head-links}"></th:block>
     <style th:replace="~{layout :: style}"></style>
   </head>
   <body>
@@ -330,8 +332,8 @@
 
       <!-- Listado de apps -->
       <section class="row gy-4" th:if="${!apps.isEmpty()}">
-        <div class="col-12 col-md-10 col-lg-8" th:each="app : ${apps}">
-          <article class="card h-100 shadow-sm">
+        <div class="col-12 col-md-6 col-lg-4" th:each="app : ${apps}">
+          <article class="card h-100 shadow-sm card-accent">
             <div class="card-body">
               <h2 class="h4 mb-2" th:text="${app.appName}">
                 Nombre de la aplicación

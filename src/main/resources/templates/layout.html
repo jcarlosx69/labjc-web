@@ -5,9 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title th:fragment="title">labjc.es</title>
 
+    <th:block th:fragment="head-links">
+      <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" />
+    </th:block>
+
     <style th:fragment="style">
-      /* Cargamos Bootstrap 5 */
-      @import url("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css");
+      /* --- PALETA DE MARCA (a partir del logo: matraz navy + acento cian) --- */
+      :root {
+        --labjc-navy: #123049; /* navy del logo/wordmark */
+        --labjc-navy-deep: #0a2035; /* footer, sombras profundas */
+        --labjc-cyan: #128fbf; /* acento principal (burbujas/circuito del logo) */
+        --labjc-cyan-dark: #0d6f96; /* hover de acento */
+        --labjc-cyan-soft: #e6f4fa; /* fondos suaves con tinte cian */
+        --labjc-amber: #f0a202; /* acento cálido puntual (novedades/CTA secundaria) */
+        --labjc-steel: #5c7a90; /* tono neutro frío para variar badges */
+        --labjc-cream: #faf7f3; /* fondo de página, a juego con el logo */
+        --labjc-ink: #1c2a33; /* texto de cuerpo */
+
+        /* Enlaces de Bootstrap con el acento cian de marca */
+        --bs-link-color-rgb: 18, 143, 191;
+        --bs-link-hover-color-rgb: 13, 111, 150;
+      }
 
       /* --- BASE --- */
       html {
@@ -16,7 +38,8 @@
 
       body {
         font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        background-color: #f4f6f8;
+        background: linear-gradient(180deg, var(--labjc-cream) 0%, #ffffff 55%);
+        color: var(--labjc-ink);
         margin: 0;
         padding: 0;
         display: flex;
@@ -25,9 +48,17 @@
         font-size: 16px;
       }
 
+      h1, h2, h3, h4, h5, h6 {
+        font-family: "Space Grotesk", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: var(--labjc-navy);
+        letter-spacing: -0.01em;
+      }
+
       /* --- NAVBAR ESCRITORIO --- */
       .navbar-custom {
-        background-color: #000 !important; /* negro sólido */
+        background-color: #fffdfb !important; /* blanco cálido, a juego con el logo */
+        border-bottom: 1px solid rgba(18, 48, 73, 0.08);
+        box-shadow: 0 1px 14px rgba(18, 48, 73, 0.05);
         padding-top: 0.35rem;
         padding-bottom: 0.35rem;
         height: auto; /* permite crecer cuando se despliega el menú */
@@ -37,7 +68,7 @@
         align-items: center;
       }
 
-      /* Logo + texto */
+      /* Logo */
       .navbar-brand {
         padding: 0;
         margin: 0;
@@ -47,53 +78,50 @@
       }
 
       .navbar-brand img {
-        max-height: 44px; /* ajusta aquí si quieres más o menos */
+        max-height: 40px; /* ajusta aquí si quieres más o menos */
         width: auto;
         height: auto;
         object-fit: contain;
         margin-left: 8px;
       }
 
-      .navbar-brand span {
-        font-size: 1.05rem;
-        font-weight: 600;
-        letter-spacing: 0.03em;
-      }
-
       /* Enlaces de navegación */
       .navbar-nav .nav-link {
-        color: rgba(255, 255, 255, 0.85) !important;
+        color: var(--labjc-navy) !important;
+        opacity: 0.72;
         font-size: 0.95rem;
+        font-weight: 500;
         padding: 0.35rem 1rem !important;
         display: flex;
         align-items: center;
+        border-bottom: 2px solid transparent;
         transition:
           background 0.2s ease,
-          color 0.2s ease;
+          color 0.2s ease,
+          opacity 0.2s ease,
+          border-color 0.2s ease;
         white-space: nowrap;
       }
 
       .navbar-nav .nav-link:hover {
-        color: #fff !important;
-        background-color: rgba(255, 255, 255, 0.12);
+        color: var(--labjc-navy) !important;
+        opacity: 1;
+        background-color: var(--labjc-cyan-soft);
+        border-bottom-color: var(--labjc-cyan);
       }
 
       /* Botón hamburguesa */
       .navbar-toggler {
-        border: 1px solid rgba(255, 255, 255, 0.6);
+        border: 1px solid rgba(18, 48, 73, 0.35);
         margin-right: 0.75rem;
         padding: 0.25rem 0.5rem;
         border-radius: 0.25rem;
       }
 
-      .navbar-toggler-icon {
-        /* dejamos el icono por defecto de Bootstrap (ya es claro) */
-        filter: none;
-      }
-
       /* Cuando el menú está desplegado, que tenga fondo y espacio */
       .navbar-custom .navbar-collapse.show {
-        background-color: #000;
+        background-color: #fffdfb;
+        border-top: 1px solid rgba(18, 48, 73, 0.08);
         padding-bottom: 0.75rem;
       }
 
@@ -105,18 +133,46 @@
         margin: 1.5rem auto 2rem auto;
         padding: 1.5rem;
         background: white;
+        border: 1px solid rgba(18, 48, 73, 0.05);
         border-radius: 8px;
-        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        box-shadow: 0 2px 18px rgba(18, 48, 73, 0.06);
+      }
+
+      /* Tarjetas de contenido (posts, apps, secciones destacadas) */
+      .card {
+        border-color: rgba(18, 48, 73, 0.08);
+      }
+
+      .card-accent {
+        border-top: 3px solid var(--labjc-cyan);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .card-accent:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(18, 48, 73, 0.12);
+      }
+
+      /* Panel destacado del hero */
+      .hero-panel {
+        background: linear-gradient(135deg, var(--labjc-cyan-soft) 0%, #ffffff 65%);
+        border-color: rgba(18, 48, 73, 0.08) !important;
       }
 
       /* --- FOOTER --- */
       footer {
-        background: #212529;
-        color: #adb5bd;
+        background: var(--labjc-navy-deep);
+        color: rgba(255, 255, 255, 0.65);
         text-align: center;
         padding: 1.5rem;
         margin-top: auto;
         font-size: 0.9rem;
+      }
+
+      footer a.text-light:hover {
+        color: var(--labjc-cyan) !important;
       }
 
       /* --- RESPONSIVE (MÓVIL) --- */
@@ -129,9 +185,9 @@
           max-height: 32px;
         }
 
-        /* Fondo negro también para el bloque colapsado */
+        /* Mismo fondo cálido también para el bloque colapsado */
         .navbar-custom .navbar-collapse {
-          background-color: #000;
+          background-color: #fffdfb;
           margin-top: 0.25rem;
         }
 
@@ -139,8 +195,10 @@
         .navbar-nav .nav-link {
           padding: 0.85rem 1.25rem !important;
           font-size: 1.05rem;
-          border-top: 1px solid rgba(255, 255, 255, 0.15);
-          color: #fff !important;
+          opacity: 1;
+          border-top: 1px solid rgba(18, 48, 73, 0.1);
+          border-bottom: none;
+          color: var(--labjc-navy) !important;
         }
 
         .container-main {
@@ -158,7 +216,7 @@
         }
       }
 
-      /* --- ANIMACIONES / TRANSICIONES (UT4.1) --- */
+      /* --- ANIMACIONES / TRANSICIONES --- */
 
       /* Animación de entrada suave para el contenedor principal */
       @keyframes fadeUp {
@@ -180,12 +238,14 @@
       .btn {
         transition:
           transform 0.12s ease,
-          box-shadow 0.12s ease;
+          box-shadow 0.12s ease,
+          background-color 0.12s ease,
+          border-color 0.12s ease;
       }
 
       .btn:hover {
         transform: translateY(-1px);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+        box-shadow: 0 6px 18px rgba(18, 48, 73, 0.12);
       }
 
       .btn:active {
@@ -193,47 +253,51 @@
         box-shadow: none;
       }
 
-      /* --- TEMA PERSONALIZADO (UT4.1) --- */
-      :root {
-        --labjc-primary: #0d6efd; /* base (bootstrap primary) */
-        --labjc-dark: #0b0f14; /* fondo navbar */
-        --labjc-accent: #20c997; /* acento */
-      }
-
-      /* Ajuste de look&feel global */
-      body {
-        background: linear-gradient(180deg, #f4f6f8 0%, #ffffff 60%);
-      }
-
-      /* Navbar con identidad propia */
-      .navbar-custom {
-        background-color: var(--labjc-dark) !important;
-      }
-
-      /* Botón principal con “marca” */
+      /* Botón principal con la identidad cian del logo */
       .btn-primary {
-        background-color: var(--labjc-primary);
-        border-color: var(--labjc-primary);
+        background-color: var(--labjc-cyan);
+        border-color: var(--labjc-cyan);
       }
       .btn-primary:hover {
-        filter: brightness(0.95);
+        background-color: var(--labjc-cyan-dark);
+        border-color: var(--labjc-cyan-dark);
+      }
+
+      .btn-outline-primary {
+        color: var(--labjc-cyan);
+        border-color: var(--labjc-cyan);
+      }
+      .btn-outline-primary:hover {
+        background-color: var(--labjc-cyan);
+        border-color: var(--labjc-cyan);
+      }
+
+      .btn-outline-dark {
+        color: var(--labjc-navy);
+        border-color: var(--labjc-navy);
+      }
+      .btn-outline-dark:hover {
+        background-color: var(--labjc-navy);
+        border-color: var(--labjc-navy);
       }
 
       /* Enlaces destacados (cards y CTA) */
+      a.text-decoration-none.fw-bold {
+        color: var(--labjc-navy);
+      }
       a.text-decoration-none.fw-bold:hover {
-        color: var(--labjc-accent) !important;
+        color: var(--labjc-cyan) !important;
       }
     </style>
   </head>
 
   <body>
     <header th:fragment="header">
-      <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+      <nav class="navbar navbar-expand-lg navbar-light navbar-custom">
         <div class="container-fluid">
-          <!-- LOGO + TEXTO -->
+          <!-- LOGO (incluye el wordmark "labjc.es") -->
           <a class="navbar-brand" th:href="@{/}">
-            <img th:src="@{/images/logo.png}" alt="Logo" />
-            <span class="fw-bold text-white d-none d-sm-inline">LABJC</span>
+            <img th:src="@{/images/logo.png}" alt="labjc.es - laboratorio digital" />
           </a>
 
           <!-- BOTÓN HAMBURGUESA -->

@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
     <title th:replace="~{layout :: title}">Blog</title>
+    <th:block th:replace="~{layout :: head-links}"></th:block>
     <style th:replace="~{layout :: style}"></style>
   </head>
   <body>
@@ -19,8 +21,8 @@
 
       <!-- Listado de entradas -->
       <div class="row gy-4" th:if="${!posts.isEmpty()}">
-        <div class="col-12 col-md-10 col-lg-8" th:each="post : ${posts}">
-          <article class="card h-100 shadow-sm">
+        <div class="col-12 col-md-6 col-lg-4" th:each="post : ${posts}">
+          <article class="card h-100 shadow-sm card-accent">
             <div class="card-body">
               <h2 class="h4 mb-2">
                 <a
@@ -35,6 +37,9 @@
                   th:text="${#temporals.format(post.createdAt, 'dd/MM/yyyy')}"
                   >01/01/2025</time
                 >
+              </p>
+              <p class="card-text mb-3" th:text="${post.excerpt}">
+                Extracto del contenido del post…
               </p>
               <div>
                 <a

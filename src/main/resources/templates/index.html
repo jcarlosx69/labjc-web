@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
     <title th:replace="~{layout :: title}">Bienvenida</title>
+    <th:block th:replace="~{layout :: head-links}"></th:block>
     <style th:replace="~{layout :: style}"></style>
   </head>
   <body>
@@ -13,9 +15,9 @@
       <section class="mb-5">
         <div class="row g-4 align-items-stretch">
           <!-- HERO -->
-          <div class="col-12 col-lg-8">
-            <div class="h-100 p-4 p-md-5 bg-light rounded-3 border shadow-sm">
-              <h1 class="display-6 fw-bold mb-3 text-dark">
+          <div class="col-12">
+            <div class="h-100 p-4 p-md-5 hero-panel rounded-3 border shadow-sm">
+              <h1 class="display-6 fw-bold mb-3">
                 De la madera al código
               </h1>
               <p
@@ -51,39 +53,13 @@
               </div>
             </div>
           </div>
-
-          <!-- STACK CARD -->
-          <div class="col-12 col-lg-4">
-            <div class="card h-100 shadow-sm border-0">
-              <div
-                class="card-body p-4 d-flex flex-column justify-content-center text-center"
-              >
-                <p class="text-uppercase small fw-bold text-muted mb-3">
-                  Stack Principal
-                </p>
-                <div class="d-flex flex-wrap justify-content-center gap-2">
-                  <span class="badge bg-dark p-2">Java</span>
-                  <span class="badge bg-success p-2">Spring Boot</span>
-                  <span class="badge bg-secondary p-2">MariaDB</span>
-                  <span class="badge bg-info text-dark p-2">Linux</span>
-                </div>
-
-                <hr class="my-4" />
-
-                <div class="small text-muted">
-                  Diseño con <strong>Bootstrap 5</strong>, responsive y con
-                  animaciones.
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
       <section class="mb-4">
         <div class="row g-4">
           <div class="col-12 col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light">
+            <div class="card h-100 shadow-sm border-0 bg-light card-accent">
               <div class="card-body p-4">
                 <h2 class="h4 fw-bold mb-3">📖 Blog</h2>
                 <p class="card-text text-muted">
@@ -97,7 +73,7 @@
           </div>
 
           <div class="col-12 col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light">
+            <div class="card h-100 shadow-sm border-0 bg-light card-accent">
               <div class="card-body p-4">
                 <h2 class="h4 fw-bold mb-3">💾 Descargas</h2>
                 <p class="card-text text-muted">
@@ -111,7 +87,7 @@
           </div>
 
           <div class="col-12 col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light">
+            <div class="card h-100 shadow-sm border-0 bg-light card-accent">
               <div class="card-body p-4">
                 <h2 class="h4 fw-bold mb-3">👋 Contacto</h2>
                 <p class="card-text text-muted">
