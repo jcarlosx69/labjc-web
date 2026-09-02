@@ -28,21 +28,31 @@ public class ContactController {
     }
 
     // Lista de valores placeholder típicos que los bots envían sin modificar
-    private static final List<String> PLACEHOLDER_NAMES =
-            List.of("escribe tu nombre", "tu nombre", "your name", "nombre");
-    private static final List<String> PLACEHOLDER_EMAILS =
-            List.of("nombre@ejemplo.com", "email@ejemplo.com", "your@email.com", "ejemplo@ejemplo.com");
+    private static final List<String> PLACEHOLDER_NAMES = List.of("escribe tu nombre", "tu nombre", "your name",
+            "nombre");
+    private static final List<String> PLACEHOLDER_EMAILS = List.of("nombre@ejemplo.com", "email@ejemplo.com",
+            "your@email.com", "ejemplo@ejemplo.com");
 
     // 2. Recibe los datos del formulario cuando el usuario lo envía
     @PostMapping("/contacto")
     public String submitContactForm(
             @ModelAttribute("contactMessage") ContactMessage contactMessage,
-            @RequestParam(name = "website", required = false) String honeypot) {
+            @RequestParam(name = "website", required = false) String honeypot,
+            @RequestParam(name = "form_source", required = false) String formSource) {
 
-        // Capa 1 — Honeypot: si el campo trampa tiene valor, es un bot
-        // Un humano nunca ve ni rellena este campo
-        if (honeypot != null && !honeypot.isBlank()) {
+        // Capa 1 — Honeypot: un formulario legítimo SIEMPRE envía este campo
+        // (está en el HTML, aunque oculto) y SIEMPRE vacío (ningún humano lo rellena).
+        // Rechazamos si el campo no llega (POST directo sin cargar el HTML)
+        // o si llega con contenido (bot que sí lo rellena).
+        if (honeypot == null || !honeypot.isBlank()) {
             return "redirect:/contacto-exito"; // Silencioso: el bot cree que tuvo éxito
+        }
+
+        // Capa 1b — Campo testigo: confirma que el envío viene del formulario real.
+        // Si falta o no coincide, es un POST directo al endpoint sin pasar por la
+        // página.
+        if (!"labjc-contacto-web".equals(formSource)) {
+            return "redirect:/contacto-exito"; // Silencioso
         }
 
         // Capa 2 — Validación de placeholders: rechaza envíos con valores por defecto
@@ -65,7 +75,6 @@ public class ContactController {
         // Redirige al usuario a una página de "gracias"
         return "redirect:/contacto-exito";
     }
-
 
     // 3. Página de "Gracias"
     @GetMapping("/contacto-exito")

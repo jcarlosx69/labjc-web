@@ -24,67 +24,71 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @DisplayName("ContactController – integración MockMvc")
 class ContactControllerMvcTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+        @Autowired
+        private MockMvc mockMvc;
 
-    @MockBean
-    private ContactMessageRepository contactRepository;
+        @MockBean
+        private ContactMessageRepository contactRepository;
 
-    // ── GET /contacto ─────────────────────────────────────────────────
+        // ── GET /contacto ─────────────────────────────────────────────────
 
-    @Test
-    @DisplayName("GET /contacto devuelve HTTP 200 y el formulario")
-    void getContacto_status200() throws Exception {
-        mockMvc.perform(get("/contacto"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("contacto"))
-                .andExpect(model().attributeExists("contactMessage"));
-    }
+        @Test
+        @DisplayName("GET /contacto devuelve HTTP 200 y el formulario")
+        void getContacto_status200() throws Exception {
+                mockMvc.perform(get("/contacto"))
+                                .andExpect(status().isOk())
+                                .andExpect(view().name("contacto"))
+                                .andExpect(model().attributeExists("contactMessage"));
+        }
 
-    // ── GET /contacto-exito ───────────────────────────────────────────
+        // ── GET /contacto-exito ───────────────────────────────────────────
 
-    @Test
-    @DisplayName("GET /contacto-exito devuelve HTTP 200")
-    void getContactoExito_status200() throws Exception {
-        mockMvc.perform(get("/contacto-exito"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("contacto-exito"));
-    }
+        @Test
+        @DisplayName("GET /contacto-exito devuelve HTTP 200")
+        void getContactoExito_status200() throws Exception {
+                mockMvc.perform(get("/contacto-exito"))
+                                .andExpect(status().isOk())
+                                .andExpect(view().name("contacto-exito"));
+        }
 
-    // ── POST /contacto ────────────────────────────────────────────────
+        // ── POST /contacto ────────────────────────────────────────────────
 
-    @Test
-    @DisplayName("POST /contacto con datos válidos redirige a confirmación")
-    void postContacto_datosValidos_redirige() throws Exception {
-        // Simulamos que el repositorio guarda sin problemas
-        when(contactRepository.save(any(ContactMessage.class)))
-                .thenAnswer(inv -> inv.getArgument(0));
+        @Test
+        @DisplayName("POST /contacto con datos válidos redirige a confirmación")
+        void postContacto_datosValidos_redirige() throws Exception {
+                // Simulamos que el repositorio guarda sin problemas
+                when(contactRepository.save(any(ContactMessage.class)))
+                                .thenAnswer(inv -> inv.getArgument(0));
 
-        mockMvc.perform(post("/contacto")
-                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                        .param("senderName", "Juan Test")
-                        .param("senderEmail", "juan@test.com")
-                        .param("message", "Mensaje de prueba desde los tests automatizados"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/contacto-exito"));
-
-        // Verificamos que se llamó a save() exactamente una vez
-        verify(contactRepository, times(1)).save(any(ContactMessage.class));
-    }
-
-    @Test
-    @DisplayName("POST /contacto cuando el repositorio falla lanza excepción")
-    void postContacto_repositorioFalla_lanzaExcepcion() {
-        // Simulamos que la BD está caída
-        when(contactRepository.save(any(ContactMessage.class)))
-                .thenThrow(new RuntimeException("Fallo simulado de BD"));
-
-        assertThrows(Exception.class, () ->
                 mockMvc.perform(post("/contacto")
-                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                        .param("senderName", "Juan Test")
-                        .param("senderEmail", "juan@test.com")
-                        .param("message", "Mensaje cuando la BD está caída"))
-        );
-    }
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .param("senderName", "Juan Test")
+                                .param("senderEmail", "juan@test.com")
+                                .param("message", "Mensaje de prueba desde los tests automatizados")
+                                // Simula un envío legítimo: honeypot vacío + campo testigo correcto
+                                .param("website", "")
+                                .param("form_source", "labjc-contacto-web"))
+                                .andExpect(status().is3xxRedirection())
+                                .andExpect(redirectedUrl("/contacto-exito"));
+
+                // Verificamos que se llamó a save() exactamente una vez
+                verify(contactRepository, times(1)).save(any(ContactMessage.class));
+        }
+
+        @Test
+        @DisplayName("POST /contacto cuando el repositorio falla lanza excepción")
+        void postContacto_repositorioFalla_lanzaExcepcion() {
+                // Simulamos que la BD está caída
+                when(contactRepository.save(any(ContactMessage.class)))
+                                .thenThrow(new RuntimeException("Fallo simulado de BD"));
+
+                assertThrows(Exception.class, () -> mockMvc.perform(post("/contacto")
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .param("senderName", "Juan Test")
+                                .param("senderEmail", "juan@test.com")
+                                .param("message", "Mensaje cuando la BD está caída")
+                                // Simula un envío legítimo para que la petición llegue a save()
+                                .param("website", "")
+                                .param("form_source", "labjc-contacto-web")));
+        }
 }

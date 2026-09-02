@@ -88,6 +88,10 @@
           <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
         </div>
 
+        <!-- CAMPO TESTIGO: confirma que el formulario se cargó desde esta página -->
+        <!-- Un POST directo al endpoint (sin pasar por el HTML) no lo incluirá -->
+        <input type="hidden" name="form_source" value="labjc-contacto-web" />
+
         <div class="text-center">
           <button type="submit" class="btn btn-primary btn-lg px-5">
             Enviar Mensaje
