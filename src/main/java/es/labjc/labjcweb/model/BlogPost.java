@@ -31,4 +31,18 @@ public class BlogPost {
         this.content = content;
         this.createdAt = LocalDateTime.now();
     }
+
+    // Extracto en texto plano para el listado del blog (no persistido: no crea columna)
+    private static final int EXCERPT_LENGTH = 150;
+
+    public String getExcerpt() {
+        if (content == null) {
+            return "";
+        }
+        String plainText = content.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
+        if (plainText.length() <= EXCERPT_LENGTH) {
+            return plainText;
+        }
+        return plainText.substring(0, EXCERPT_LENGTH).trim() + "…";
+    }
 }
