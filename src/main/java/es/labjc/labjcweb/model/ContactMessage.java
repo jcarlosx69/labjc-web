@@ -20,8 +20,14 @@ public class ContactMessage {
     private String message; // El mensaje
     private LocalDateTime sentAt; // Fecha de envío
 
-    @Column(name ="is_read")
+    @Column(name = "is_read")
     private boolean read = false; // Para marcar si ya lo has leído o no
+
+    @Column(length = 45)
+    private String clientIp; // IP real del remitente (ver ClientIpResolver)
+
+    @Column(length = 255)
+    private String userAgent; // Cabecera User-Agent del navegador/cliente que envió el formulario
 
     // Constructor útil
     public ContactMessage(String senderName, String senderEmail, String message) {

@@ -2,6 +2,9 @@ package es.labjc.labjcweb.controller;
 
 import es.labjc.labjcweb.model.ContactMessage;
 import es.labjc.labjcweb.repository.ContactMessageRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import es.labjc.labjcweb.util.ClientIpResolver;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,7 +41,8 @@ public class ContactController {
     public String submitContactForm(
             @ModelAttribute("contactMessage") ContactMessage contactMessage,
             @RequestParam(name = "website", required = false) String honeypot,
-            @RequestParam(name = "form_source", required = false) String formSource) {
+            @RequestParam(name = "form_source", required = false) String formSource,
+            HttpServletRequest request) {
 
         // Capa 1 — Honeypot: un formulario legítimo SIEMPRE envía este campo
         // (está en el HTML, aunque oculto) y SIEMPRE vacío (ningún humano lo rellena).
@@ -70,6 +74,12 @@ public class ContactController {
         // Establece la fecha de envío
         contactMessage.setSentAt(LocalDateTime.now());
         contactMessage.setRead(false);
+
+        // Trazabilidad: registra IP real y User-Agent para poder analizar
+        // futuros intentos de spam sin depender de logs externos
+        contactMessage.setClientIp(ClientIpResolver.resolve(request));
+        contactMessage.setUserAgent(request.getHeader("User-Agent"));
+
         // Guarda el mensaje en la BBDD
         contactRepository.save(contactMessage);
         // Redirige al usuario a una página de "gracias"
