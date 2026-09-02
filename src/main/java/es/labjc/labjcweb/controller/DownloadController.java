@@ -4,6 +4,7 @@ import es.labjc.labjcweb.model.DownloadableApp;
 import es.labjc.labjcweb.repository.DownloadableAppRepository;
 import es.labjc.labjcweb.service.DownloadService;
 import es.labjc.labjcweb.service.RateLimiterService;
+import es.labjc.labjcweb.util.ClientIpResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -56,22 +57,9 @@ public class DownloadController {
     public ResponseEntity<Resource> downloadFile(@PathVariable Long id,
             HttpServletRequest request) throws IOException {
 
-
-        // CF-Connecting-IP es el header más fiable con Cloudflare Tunnel,
-        // contiene directamente la IP real del visitante sin proxies intermedios
-        String ipAddress = request.getHeader("CF-Connecting-IP");
-
-        if (ipAddress == null || ipAddress.isBlank()) {
-            // Fallback: X-Forwarded-For puede contener varias IPs encadenadas,
-            // la primera es siempre la del cliente original
-            String forwarded = request.getHeader("X-Forwarded-For");
-            if (forwarded != null && !forwarded.isBlank()) {
-                ipAddress = forwarded.split(",")[0].trim();
-            } else {
-                // Último recurso: IP directa (siempre 127.0.0.1 con cloudflared)
-                ipAddress = request.getRemoteAddr();
-            }
-        }
+        // Resuelve la IP real del visitante (prioriza CF-Connecting-IP,
+        // ver ClientIpResolver para el detalle del orden de prioridad)
+        String ipAddress = ClientIpResolver.resolve(request);
 
         // Bloquea IPs que superan el límite de descargas o el intervalo mínimo.
         // Lanza excepción capturada por GlobalExceptionHandler que redirige
@@ -82,7 +70,7 @@ public class DownloadController {
 
         // Filtra bots conocidos por User-Agent para no contaminar las estadísticas
         String userAgent = request.getHeader("User-Agent");
-        if(userAgent != null && userAgent.toLowerCase().contains("bot")){
+        if (userAgent != null && userAgent.toLowerCase().contains("bot")) {
             return ResponseEntity.status(403).build();
         }
         // Incrementa contador, registra log y obtiene la app
