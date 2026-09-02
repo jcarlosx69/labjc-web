@@ -30,6 +30,8 @@
 		<java.version>17</java.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<!-- Versión explícita de Lombok, compatible con JDK 25-->
+		<lombok.version>1.18.42</lombok.version>
 	</properties>
 	<dependencies>
 		
@@ -80,6 +82,7 @@
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
+			<version>${lombok.version}</version>
 			<optional>true</optional>
 		</dependency>
 		<dependency>
@@ -141,6 +144,16 @@
 				<version>3.11.0</version>
 				<configuration>
 					<release>17</release>
+					<!-- Desde JDK 23, hay que declarar explícitamente el procesador
+					de anotaciones (Lombok); ya no se detecta automáticamente
+					en el classpath por motivos de seguridad -->
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>${lombok.version}</version>
+						</path>
+					</annotationProcessorPaths>
 				</configuration>
 			</plugin>
 		</plugins>
