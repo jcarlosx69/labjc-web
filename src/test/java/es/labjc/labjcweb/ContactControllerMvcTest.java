@@ -76,6 +76,39 @@ class ContactControllerMvcTest {
         }
 
         @Test
+        @DisplayName("POST /contacto con honeypot relleno se bloquea sin guardar")
+        void postContacto_honeypotRelleno_bloqueaSinGuardar() throws Exception {
+                mockMvc.perform(post("/contacto")
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .param("senderName", "Bot Test")
+                                .param("senderEmail", "bot@test.com")
+                                .param("message", "Mensaje enviado por un bot")
+                                // El bot rellena el campo trampa: debe ser rechazado
+                                .param("website", "http://spam.example")
+                                .param("form_source", "labjc-contacto-web"))
+                                .andExpect(status().is3xxRedirection())
+                                .andExpect(redirectedUrl("/contacto-exito"));
+
+                verify(contactRepository, never()).save(any(ContactMessage.class));
+        }
+
+        @Test
+        @DisplayName("POST /contacto sin el campo honeypot (POST directo) se bloquea sin guardar")
+        void postContacto_sinHoneypot_bloqueaSinGuardar() throws Exception {
+                mockMvc.perform(post("/contacto")
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .param("senderName", "Bot Test")
+                                .param("senderEmail", "bot@test.com")
+                                .param("message", "Mensaje enviado por un bot sin cargar el HTML")
+                                // No se envía el campo "website" en absoluto
+                                .param("form_source", "labjc-contacto-web"))
+                                .andExpect(status().is3xxRedirection())
+                                .andExpect(redirectedUrl("/contacto-exito"));
+
+                verify(contactRepository, never()).save(any(ContactMessage.class));
+        }
+
+        @Test
         @DisplayName("POST /contacto cuando el repositorio falla lanza excepción")
         void postContacto_repositorioFalla_lanzaExcepcion() {
                 // Simulamos que la BD está caída
