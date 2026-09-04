@@ -7,10 +7,20 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.OncePerRequestFilter;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
 import java.util.List;
 
 @Configuration
@@ -26,8 +36,36 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            // Desactivamos CSRF: la API REST usa JWT, no cookies de sesión
-            .csrf(csrf -> csrf.disable())
+            // CSRF activo para las rutas web (Thymeleaf), que usan formularios
+            // clásicos. La API REST bajo /api/** queda exenta: usa JWT vía
+            // header, no cookies, así que CSRF no aporta nada ahí.
+            // Repositorio en cookie (no sesión) para ser coherentes con la
+            // política STATELESS: no forzamos sesión solo para el token CSRF.
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .ignoringRequestMatchers("/api/**"))
+
+            // Spring Security carga el token CSRF de forma diferida: solo se
+            // resuelve y se guarda en la cookie cuando algo llama a
+            // CsrfToken.getToken() (p.ej. Thymeleaf al leer _csrf.token).
+            // contacto.html es lo bastante grande como para que Tomcat haga
+            // flush del buffer de respuesta (comprometiéndola) antes de llegar
+            // al campo _csrf, que está cerca del final del formulario — para
+            // entonces ya es tarde para añadir la cookie. Este filtro fuerza
+            // la resolución del token justo después de CsrfFilter, antes de
+            // que se escriba nada de la vista, para que la cookie siempre
+            // se guarde a tiempo.
+            .addFilterAfter(new OncePerRequestFilter() {
+                @Override
+                protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                        FilterChain filterChain) throws ServletException, IOException {
+                    Object csrfToken = request.getAttribute(CsrfToken.class.getName());
+                    if (csrfToken instanceof CsrfToken token) {
+                        token.getToken();
+                    }
+                    filterChain.doFilter(request, response);
+                }
+            }, CsrfFilter.class)
 
             // Configuración CORS para permitir peticiones desde el panel React
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))

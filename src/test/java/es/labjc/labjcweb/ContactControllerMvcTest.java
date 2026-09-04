@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -80,7 +81,8 @@ class ContactControllerMvcTest {
                                 .param("message", "Mensaje de prueba desde los tests automatizados")
                                 // Simula un envío legítimo: honeypot vacío + campo testigo correcto
                                 .param("website", "")
-                                .param("form_source", "labjc-contacto-web"))
+                                .param("form_source", "labjc-contacto-web")
+                                .with(csrf()))
                                 .andExpect(status().is3xxRedirection())
                                 .andExpect(redirectedUrl("/contacto-exito"));
 
@@ -98,7 +100,8 @@ class ContactControllerMvcTest {
                                 .param("message", "Mensaje enviado por un bot")
                                 // El bot rellena el campo trampa: debe ser rechazado
                                 .param("website", "http://spam.example")
-                                .param("form_source", "labjc-contacto-web"))
+                                .param("form_source", "labjc-contacto-web")
+                                .with(csrf()))
                                 .andExpect(status().is3xxRedirection())
                                 .andExpect(redirectedUrl("/contacto-exito"));
 
@@ -114,7 +117,8 @@ class ContactControllerMvcTest {
                                 .param("senderEmail", "bot@test.com")
                                 .param("message", "Mensaje enviado por un bot sin cargar el HTML")
                                 // No se envía el campo "website" en absoluto
-                                .param("form_source", "labjc-contacto-web"))
+                                .param("form_source", "labjc-contacto-web")
+                                .with(csrf()))
                                 .andExpect(status().is3xxRedirection())
                                 .andExpect(redirectedUrl("/contacto-exito"));
 
@@ -134,9 +138,26 @@ class ContactControllerMvcTest {
                                 .param("senderEmail", "juan@test.com")
                                 .param("message", "Segundo envío inmediato desde la misma IP")
                                 .param("website", "")
-                                .param("form_source", "labjc-contacto-web"))
+                                .param("form_source", "labjc-contacto-web")
+                                .with(csrf()))
                                 .andExpect(status().is3xxRedirection())
                                 .andExpect(redirectedUrl("/contacto-exito"));
+
+                verify(contactRepository, never()).save(any(ContactMessage.class));
+        }
+
+        @Test
+        @DisplayName("POST /contacto sin token CSRF se rechaza con 403")
+        void postContacto_sinCsrf_403() throws Exception {
+                mockMvc.perform(post("/contacto")
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .param("senderName", "Juan Test")
+                                .param("senderEmail", "juan@test.com")
+                                .param("message", "Mensaje sin token CSRF")
+                                .param("website", "")
+                                .param("form_source", "labjc-contacto-web"))
+                                // Sin .with(csrf()): debe ser rechazado por el filtro CSRF
+                                .andExpect(status().isForbidden());
 
                 verify(contactRepository, never()).save(any(ContactMessage.class));
         }
@@ -155,6 +176,7 @@ class ContactControllerMvcTest {
                                 .param("message", "Mensaje cuando la BD está caída")
                                 // Simula un envío legítimo para que la petición llegue a save()
                                 .param("website", "")
-                                .param("form_source", "labjc-contacto-web")));
+                                .param("form_source", "labjc-contacto-web")
+                                .with(csrf())));
         }
 }
