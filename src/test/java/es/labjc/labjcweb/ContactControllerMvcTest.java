@@ -2,6 +2,8 @@ package es.labjc.labjcweb;
 
 import es.labjc.labjcweb.repository.ContactMessageRepository;
 import es.labjc.labjcweb.model.ContactMessage;
+import es.labjc.labjcweb.service.ContactRateLimiterService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +15,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -29,6 +32,16 @@ class ContactControllerMvcTest {
 
         @MockBean
         private ContactMessageRepository contactRepository;
+
+        // Mockeamos el rate limiter de contacto para que no interfiera en los
+        // tests existentes (en producción sí limita, en tests siempre se permite)
+        @MockBean
+        private ContactRateLimiterService contactRateLimiterService;
+
+        @BeforeEach
+        void configurarMocks() {
+                when(contactRateLimiterService.isAllowed(anyString())).thenReturn(true);
+        }
 
         // ── GET /contacto ─────────────────────────────────────────────────
 
@@ -101,6 +114,26 @@ class ContactControllerMvcTest {
                                 .param("senderEmail", "bot@test.com")
                                 .param("message", "Mensaje enviado por un bot sin cargar el HTML")
                                 // No se envía el campo "website" en absoluto
+                                .param("form_source", "labjc-contacto-web"))
+                                .andExpect(status().is3xxRedirection())
+                                .andExpect(redirectedUrl("/contacto-exito"));
+
+                verify(contactRepository, never()).save(any(ContactMessage.class));
+        }
+
+        @Test
+        @DisplayName("POST /contacto bloqueado por el rate limiter se bloquea sin guardar")
+        void postContacto_rateLimiterBloquea_bloqueaSinGuardar() throws Exception {
+                // Simula que esta IP ya superó el límite de envíos (p.ej. la
+                // segunda petición de una ráfaga de duplicados)
+                when(contactRateLimiterService.isAllowed(anyString())).thenReturn(false);
+
+                mockMvc.perform(post("/contacto")
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .param("senderName", "Juan Test")
+                                .param("senderEmail", "juan@test.com")
+                                .param("message", "Segundo envío inmediato desde la misma IP")
+                                .param("website", "")
                                 .param("form_source", "labjc-contacto-web"))
                                 .andExpect(status().is3xxRedirection())
                                 .andExpect(redirectedUrl("/contacto-exito"));

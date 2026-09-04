@@ -2,6 +2,7 @@ package es.labjc.labjcweb.controller;
 
 import es.labjc.labjcweb.model.ContactMessage;
 import es.labjc.labjcweb.repository.ContactMessageRepository;
+import es.labjc.labjcweb.service.ContactRateLimiterService;
 import jakarta.servlet.http.HttpServletRequest;
 import es.labjc.labjcweb.util.ClientIpResolver;
 
@@ -21,6 +22,9 @@ public class ContactController {
 
     @Autowired
     private ContactMessageRepository contactRepository;
+
+    @Autowired
+    private ContactRateLimiterService contactRateLimiterService;
 
     // 1. Muestra la página con el formulario
     @GetMapping("/contacto")
@@ -71,13 +75,24 @@ public class ContactController {
             return "redirect:/contacto-exito"; // Silencioso
         }
 
+        // Resuelve la IP real una sola vez: se usa tanto para el rate limiter
+        // como para la trazabilidad del mensaje guardado
+        String clientIp = ClientIpResolver.resolve(request);
+
+        // Capa 3 — Rate limiting: bloquea ráfagas de envíos duplicados desde
+        // la misma IP (bots con navegador real que sortean el honeypot).
+        // Umbrales propios de contacto, más estrictos que los de descargas.
+        if (!contactRateLimiterService.isAllowed(clientIp)) {
+            return "redirect:/contacto-exito"; // Silencioso: el bot cree que tuvo éxito
+        }
+
         // Establece la fecha de envío
         contactMessage.setSentAt(LocalDateTime.now());
         contactMessage.setRead(false);
 
         // Trazabilidad: registra IP real y User-Agent para poder analizar
         // futuros intentos de spam sin depender de logs externos
-        contactMessage.setClientIp(ClientIpResolver.resolve(request));
+        contactMessage.setClientIp(clientIp);
         contactMessage.setUserAgent(request.getHeader("User-Agent"));
 
         // Guarda el mensaje en la BBDD
