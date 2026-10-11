@@ -68,20 +68,19 @@ class DownloadControllerMvcTest {
         app.setDownloadCount(10L);
 
         when(appRepository.findAll()).thenReturn(List.of(app));
-        when(downloadService.getTotalDownloadCount()).thenReturn(10L);
 
         mockMvc.perform(get("/descargas"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("descargas"))
                 .andExpect(model().attributeExists("apps"))
-                .andExpect(model().attributeExists("totalDownloads"));
+                // El contador total se retiró de la vista: ya no debe enviarse
+                .andExpect(model().attributeDoesNotExist("totalDownloads"));
     }
 
     @Test
     @DisplayName("GET /descargas con lista vacía no da error")
     void getDescargas_listaVacia_sinError() throws Exception {
         when(appRepository.findAll()).thenReturn(List.of());
-        when(downloadService.getTotalDownloadCount()).thenReturn(0L);
 
         mockMvc.perform(get("/descargas"))
                 .andExpect(status().isOk())

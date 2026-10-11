@@ -1,363 +1,57 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
-    <title th:replace="~{layout :: title}">Descargas</title>
-    <th:block th:replace="~{layout :: head-links}"></th:block>
-    <style th:replace="~{layout :: style}"></style>
-  </head>
-  <body>
-    <header th:replace="~{layout :: header}"></header>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
+  <title th:replace="~{layout :: title}">Descargas</title>
+  <th:block th:replace="~{layout :: head-links}"></th:block>
+  <style th:replace="~{layout :: style}"></style>
+</head>
+<body>
+<header th:replace="~{layout :: header}"></header>
 
-    <div class="container py-5">
+<div class="container py-5">
 
-      <!-- Mensaje de aviso cuando se supera el límite de descargas -->
-      <!-- rateLimitExceeded lo inyecta GlobalExceptionHandler como flash attribute -->
-      <div class="alert alert-warning alert-dismissible fade show"
-           role="alert"
-           th:if="${rateLimitExceeded}">
-        ⚠️ <strong>Límite de descargas alcanzado.</strong>
-        Has superado el número máximo de descargas permitidas por minuto.
-        Por favor, espera un momento antes de continuar.
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-      </div>
+  <!-- Cabecera de la sección (sin contador ni botón de instalación) -->
+  <header class="mb-4">
+    <h1 class="mb-0">Descargas</h1>
+  </header>
 
-      <header class="mb-4 d-flex flex-wrap align-items-center gap-3">
-        <div>
-          <h1 class="mb-1">Descargas</h1>
-          <h3 class="text-muted mb-0">
-            Descargas Totales: <span th:text="${totalDownloads}">0</span>
-          </h3>
-        </div>
+  <!-- Mensaje cuando no hay apps publicadas.
+       Con la opción B el controlador envía siempre una lista vacía,
+       así que este es el contenido que verá el visitante -->
+  <p class="text-muted" th:if="${apps.isEmpty()}">
+    Aún no hay aplicaciones disponibles para descargar.
+  </p>
 
-        <!-- Botón que abre el modal de ayuda de instalación -->
-        <button
-          type="button"
-          class="btn btn-success ms-auto fw-bold shadow-sm"
-          data-bs-toggle="modal"
-          data-bs-target="#modalInstall"
-        >
-          📲 ¿Cómo instalar?
-        </button>
-      </header>
-
-      <!-- =============================================
-     MODAL: Guía de instalación en Android
-     ============================================= -->
-      <div
-        class="modal fade"
-        id="modalInstall"
-        tabindex="-1"
-        aria-labelledby="modalInstallLabel"
-        aria-hidden="true"
-      >
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-          <div class="modal-content shadow">
-            <!-- Cabecera del modal -->
-            <div class="modal-header bg-dark text-white">
-              <h5 class="modal-title" id="modalInstallLabel">
-                📲 Guía de instalación en Android
-              </h5>
-              <button
-                type="button"
-                class="btn-close btn-close-white"
-                data-bs-dismiss="modal"
-                aria-label="Cerrar"
-              ></button>
-            </div>
-
-            <div class="modal-body px-4 py-3">
-              <!-- AVISO DE SEGURIDAD -->
-              <div
-                class="alert alert-success d-flex gap-2 align-items-start mb-4"
-                role="alert"
-              >
-                <span style="font-size: 1.4rem">🔒</span>
-                <div>
-                  <strong>Aplicación de confianza</strong>
-                  <p class="mb-0 small">
-                    Estas apps han sido desarrolladas por Juan Carlos (labjc.es)
-                    con fines educativos. No contienen publicidad, rastreadores
-                    ni acceso a datos personales. Puedes instalarlas con total
-                    seguridad.
-                  </p>
-                </div>
-              </div>
-
-              <!-- PASOS DE INSTALACIÓN -->
-              <h6
-                class="fw-bold text-uppercase text-muted mb-3"
-                style="font-size: 0.8rem; letter-spacing: 0.05em"
-              >
-                Pasos para instalar el APK
-              </h6>
-
-              <ol class="list-group list-group-flush mb-3">
-                <!-- Paso 1 -->
-                <li
-                  class="list-group-item d-flex gap-3 align-items-start px-0 py-3"
-                >
-                  <span
-                    class="badge rounded-pill bg-dark d-flex align-items-center justify-content-center"
-                    style="min-width: 2rem; height: 2rem; font-size: 0.9rem"
-                    >1</span
-                  >
-                  <div>
-                    <strong>⬇ Descarga el archivo APK</strong>
-                    <p class="mb-0 text-muted small">
-                      Pulsa el botón <em>"Descargar"</em> de la app que quieras
-                      instalar. El archivo <code>.apk</code> se guardará en la
-                      carpeta de <strong>Descargas</strong> de tu dispositivo.
-                    </p>
-                  </div>
-                </li>
-
-                <!-- Paso 2 -->
-                <li
-                  class="list-group-item d-flex gap-3 align-items-start px-0 py-3"
-                >
-                  <span
-                    class="badge rounded-pill bg-dark d-flex align-items-center justify-content-center"
-                    style="min-width: 2rem; height: 2rem; font-size: 0.9rem"
-                    >2</span
-                  >
-                  <div>
-                    <strong
-                      >🔓 Permite la instalación desde fuentes
-                      desconocidas</strong
-                    >
-                    <p class="mb-0 text-muted small">
-                      Android bloqueará la instalación por defecto. Cuando
-                      aparezca el aviso, pulsa <em>"Configuración"</em> y activa
-                      <em>"Permitir de esta fuente"</em>. Este permiso solo
-                      aplica al navegador que usaste para descargar.
-                    </p>
-                  </div>
-                </li>
-
-                <!-- Paso 3 -->
-                <li
-                  class="list-group-item d-flex gap-3 align-items-start px-0 py-3"
-                >
-                  <span
-                    class="badge rounded-pill bg-dark d-flex align-items-center justify-content-center"
-                    style="min-width: 2rem; height: 2rem; font-size: 0.9rem"
-                    >3</span
-                  >
-                  <div>
-                    <strong>📂 Abre el archivo descargado</strong>
-                    <p class="mb-0 text-muted small">
-                      Ve a tu gestor de archivos o a la barra de notificaciones
-                      y pulsa sobre el archivo <code>.apk</code>. Se iniciará el
-                      asistente de instalación.
-                    </p>
-                  </div>
-                </li>
-
-                <!-- Paso 4 -->
-                <li
-                  class="list-group-item d-flex gap-3 align-items-start px-0 py-3"
-                >
-                  <span
-                    class="badge rounded-pill bg-dark d-flex align-items-center justify-content-center"
-                    style="min-width: 2rem; height: 2rem; font-size: 0.9rem"
-                    >4</span
-                  >
-                  <div>
-                    <strong>✅ Confirma e instala</strong>
-                    <p class="mb-0 text-muted small">
-                      Pulsa <em>"Instalar"</em> en el asistente. En unos
-                      segundos la app estará disponible en tu dispositivo, lista
-                      para usar.
-                    </p>
-                  </div>
-                </li>
-              </ol>
-
-              <!-- NOTA FINAL -->
-              <p class="text-muted small mb-0">
-                💡 <strong>Consejo:</strong> Si tienes dudas o la instalación
-                falla, escríbeme a
-                <a href="mailto:contacto@labjc.es">contacto@labjc.es</a>
-                e intento ayudarte.
-              </p>
-            </div>
-
-            <!-- Pie del modal -->
-            <div class="modal-footer">
-              <button
-                type="button"
-                class="btn btn-secondary"
-                data-bs-dismiss="modal"
-              >
-                Cerrar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="alert alert-info mt-4" role="alert">
-        <h5 class="mb-2">Información sobre las apps de test (SCS)</h5>
-        <p class="mb-2">
-          Las aplicaciones de test publicadas en esta sección están pensadas
-          como
-          <strong>
-            ayuda para la preparación de oposiciones del Servicio Canario de la
-            Salud (SCS) </strong
-          >.
-        </p>
-        <p class="mb-0">
-          El
-          <strong>repertorio oficial de preguntas de referencia</strong> puede
-          consultarse en la web del SCS:
+  <!-- Listado de apps: se conserva para poder volver a publicar apps
+       en el futuro sin tocar la plantilla (basta con enviar la lista
+       desde DownloadController) -->
+  <section class="row gy-4" th:if="${!apps.isEmpty()}">
+    <div class="col-12 col-md-6 col-lg-4" th:each="app : ${apps}">
+      <article class="card h-100 shadow-sm card-accent">
+        <div class="card-body">
+          <h2 class="h4 mb-2" th:text="${app.appName}">
+            Nombre de la aplicación
+          </h2>
+          <p class="mb-4" th:text="${app.description}">
+            Descripción breve de la aplicación y sus características
+            principales.
+          </p>
           <a
-            href="https://www3.gobiernodecanarias.org/sanidad/scs/contenidoGenerico.jsp?idDocument=e9e487c7-4e37-11ee-ad2e-999944865aa9&idCarpeta=ef9d69bb-4e38-11ee-ad2e-999944865aa9"
-            target="_blank"
-            rel="noopener noreferrer"
+                  class="btn btn-primary"
+                  th:href="@{/descargar/{id}(id=${app.id})}"
+                  aria-label="Descargar [[${app.appName}]]"
           >
-            Ver repertorio oficial (SCS)
+            ⬇ Descargar
           </a>
-        </p>
-      </div>
-
-      <!-- =============================================
-           SECCIÓN NOVEDADES
-           Actualizar o eliminar cuando dejen de ser novedad
-           ============================================= -->
-      <section class="mt-5 mb-4">
-        <h2 class="h4 fw-bold mb-3 border-bottom pb-2">🆕 Novedades</h2>
-
-        <!-- Aviso general de novedades -->
-        <div
-          class="alert alert-warning d-flex gap-2 align-items-start mb-4"
-          role="alert"
-        >
-          <span style="font-size: 1.4rem">⚡</span>
-          <div>
-            <strong>Nuevas versiones más ligeras disponibles</strong>
-            <p class="mb-0 small">
-              Las apps se irán sustituyendo por versiones más modernas y
-              optimizadas para <strong>dispositivos android</strong>. Las
-              funciones continuarán siendo las mismas, las modificaciones
-              efectuadas sólo afectan a nivel visual, dando un aspecto más
-              moderno a la app.
-            </p>
-          </div>
         </div>
-
-        <!-- Tarjetas de novedades -->
-        <div class="row gy-3">
-          <!-- Novedad 1: Celador -->
-          <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm border-warning">
-              <div
-                class="card-header bg-warning bg-opacity-10 d-flex justify-content-between align-items-center"
-              >
-                <span class="fw-bold">Celador Test</span>
-                <span class="badge bg-warning text-dark">Nuevo</span>
-              </div>
-              <div class="card-body">
-                <p class="small text-muted mb-3">
-                  <strong>Nueva</strong> versión más ligera del test de Celador.
-                
-                </p>
-                <a
-                  class="btn btn-sm btn-warning"
-                  th:href="@{/descargar/{id}(id=9)}"
-                  aria-label="Descargar Celador Test"
-                >
-                  ⬇ Descargar
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Novedad 2: Auxiliar de Enfermería -->
-          <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm border-warning">
-              <div
-                class="card-header bg-warning bg-opacity-10 d-flex justify-content-between align-items-center"
-              >
-                <span class="fw-bold">Auxiliar de Enfermería Test</span>
-                <span class="badge bg-warning text-dark">Nuevo</span>
-              </div>
-              <div class="card-body">
-                <p class="small text-muted mb-3">
-                  <strong>Nueva</strong> versión más ligera del test de Auxiliar de Enfermería.
-                </p>
-                <a
-                  class="btn btn-sm btn-warning"
-                  th:href="@{/descargar/{id}(id=10)}"
-                  aria-label="Descargar Auxiliar de Enfermería Test"
-                >
-                  ⬇ Descargar
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Novedad 3: Auxiliar Administrativo -->
-          <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm border-warning">
-              <div
-                class="card-header bg-warning bg-opacity-10 d-flex justify-content-between align-items-center"
-              >
-                <span class="fw-bold">Auxiliar Administrativo Test</span>
-                <span class="badge bg-warning text-dark">Nuevo</span>
-              </div>
-              <div class="card-body">
-                <p class="small text-muted mb-3">
-                  <strong>Nueva</strong> versión más ligera del test de Auxiliar Administrativo.
-                </p>
-                <a
-                  class="btn btn-sm btn-warning"
-                  th:href="@{/descargar/{id}(id=11)}"
-                  aria-label="Descargar Auxiliar Administrativo Test"
-                >
-                  ⬇ Descargar
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mensaje si no hay apps -->
-      <p class="text-muted" th:if="${apps.isEmpty()}">
-        Aún no hay aplicaciones disponibles para descargar.
-      </p>
-
-      <!-- Listado de apps -->
-      <section class="row gy-4" th:if="${!apps.isEmpty()}">
-        <div class="col-12 col-md-6 col-lg-4" th:each="app : ${apps}">
-          <article class="card h-100 shadow-sm card-accent">
-            <div class="card-body">
-              <h2 class="h4 mb-2" th:text="${app.appName}">
-                Nombre de la aplicación
-              </h2>
-              <p class="mb-3" th:text="${app.description}">
-                Descripción breve de la aplicación y sus características
-                principales.
-              </p>
-              <p class="text-muted mb-4">
-                Descargas: <strong th:text="${app.downloadCount}">0</strong>
-              </p>
-              <a
-                class="btn btn-primary"
-                th:href="@{/descargar/{id}(id=${app.id})}"
-                aria-label="Descargar [[${app.appName}]]"
-              >
-                ⬇ Descargar
-              </a>
-            </div>
-          </article>
-        </div>
-      </section>
+      </article>
     </div>
+  </section>
+</div>
 
-    <footer th:replace="~{layout :: footer}"></footer>
-  </body>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
 </html>

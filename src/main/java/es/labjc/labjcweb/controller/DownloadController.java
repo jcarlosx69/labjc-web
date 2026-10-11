@@ -39,15 +39,24 @@ public class DownloadController {
     @Value("${labjc.downloads.path}")
     private String downloadsPath;
 
+    // Interruptor de la sección de descargas (ver application.properties).
+    // Si no está definida la propiedad, por seguridad vale false
+    @Value("${labjc.downloads.enabled:false}")
+    private boolean downloadsEnabled;
+
     // 1. Muestra la página HTML con la lista de descargas
     @GetMapping("/descargas")
     public String showDownloadsPage(Model model) {
 
-        List<DownloadableApp> apps = appRepository.findAll();
-        long totalDownloads = downloadService.getTotalDownloadCount();
+        // Con las descargas desactivadas se envía una lista vacía y la
+        // plantilla muestra "Aún no hay aplicaciones disponibles".
+        // Las apps siguen en la BD; no se consulta la tabla.
+        List<DownloadableApp> apps = downloadsEnabled
+                ? appRepository.findAll()
+                : List.of();
 
         model.addAttribute("apps", apps);
-        model.addAttribute("totalDownloads", totalDownloads);
+        // El contador total ("totalDownloads") se ha retirado de la vista
 
         return "descargas";
     }
@@ -55,7 +64,13 @@ public class DownloadController {
     // 2. Maneja la descarga real, el contador y el registro del log
     @GetMapping("/descargar/{id}")
     public ResponseEntity<Resource> downloadFile(@PathVariable Long id,
-            HttpServletRequest request) throws IOException {
+                                                 HttpServletRequest request) throws IOException {
+
+        // Descargas desactivadas: 404 sin tocar el contador ni el log,
+        // así los enlaces antiguos (/descargar/9, /10, /11...) dejan de funcionar
+        if (!downloadsEnabled) {
+            return ResponseEntity.notFound().build();
+        }
 
         // Resuelve la IP real del visitante (prioriza CF-Connecting-IP,
         // ver ClientIpResolver para el detalle del orden de prioridad)
