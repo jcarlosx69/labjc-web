@@ -20,9 +20,13 @@ public class BlogPost {
 
     private String title; // Título del post
 
-    @Column(length = 4000) // <-- JPA: Aumenta el tamaño de la columna (por defecto 255)
+    // MEDIUMTEXT admite hasta 16 MB, frente a los 4000 caracteres del VARCHAR
+    // anterior, que se quedaba corto para artículos largos con HTML.
+    // OJO: con ddl-auto=update, Hibernate NO cambia el tipo de una columna
+    // que ya existe; en bases de datos existentes hay que aplicar a mano:
+    //   ALTER TABLE blog_post MODIFY content MEDIUMTEXT;
+    @Column(name = "content", columnDefinition = "MEDIUMTEXT")
     private String content; // El contenido (HTML o Markdown) del post
-
     private LocalDateTime createdAt; // Fecha de creación
 
     // Constructor para crear posts fácilmente (Lombok se encarga del resto)
