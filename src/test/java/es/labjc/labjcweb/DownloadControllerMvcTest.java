@@ -1,8 +1,9 @@
 package es.labjc.labjcweb;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,6 +12,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 
 import java.util.List;
+import java.util.Optional;
 
 import es.labjc.labjcweb.model.DownloadableApp;
 import es.labjc.labjcweb.repository.DownloadableAppRepository;
@@ -66,8 +68,9 @@ class DownloadControllerMvcTest {
         app.setDescription("App de test para oposiciones SCS");
         app.setFileName("test-scs-v1.apk");
         app.setDownloadCount(10L);
+        app.setActivo(true);
 
-        when(appRepository.findAll()).thenReturn(List.of(app));
+        when(appRepository.findByActivoTrue()).thenReturn(List.of(app));
 
         mockMvc.perform(get("/descargas"))
                 .andExpect(status().isOk())
@@ -80,7 +83,7 @@ class DownloadControllerMvcTest {
     @Test
     @DisplayName("GET /descargas con lista vacía no da error")
     void getDescargas_listaVacia_sinError() throws Exception {
-        when(appRepository.findAll()).thenReturn(List.of());
+        when(appRepository.findByActivoTrue()).thenReturn(List.of());
 
         mockMvc.perform(get("/descargas"))
                 .andExpect(status().isOk())
@@ -90,24 +93,31 @@ class DownloadControllerMvcTest {
     // ── /descargar/{id} ───────────────────────────────────────────────
 
     @Test
-    @DisplayName("GET /descargar/{id} con ID inexistente lanza excepción")
-    void descargar_idInexistente_lanzaExcepcion() {
-        // El controlador no tiene @ExceptionHandler, así que la excepción
-        // se propaga. Verificamos que efectivamente se lanza.
-        when(downloadService.incrementAndGetApp(anyLong(), anyString()))
-                .thenThrow(new IllegalArgumentException("App no encontrada con ID: 9999"));
+    @DisplayName("GET /descargar/{id} con ID inexistente devuelve 404")
+    void descargar_idInexistente_404() throws Exception {
+        // Desde el paso 3, el controlador comprueba primero si la app existe
+        // y está activa (appRepository.findById) antes de llamar al servicio.
+        // Sin stub, Mockito devuelve Optional.empty() por defecto, que es
+        // justo el caso que queremos probar: ID que no existe en absoluto.
+        mockMvc.perform(get("/descargar/9999"))
+                .andExpect(status().isNotFound());
 
-        assertThrows(Exception.class, () -> mockMvc.perform(get("/descargar/9999")));
+        // No debe llegar a incrementar el contador ni registrar el log
+        verify(downloadService, never()).incrementAndGetApp(anyLong(), anyString());
     }
 
     @Test
     @DisplayName("GET /descargar/{id} con fileName con '..' devuelve 400")
     void descargar_pathTraversalEnBD_400() throws Exception {
-        // Simulamos un registro en BD con fileName malicioso
+        // Simulamos un registro en BD con fileName malicioso, pero activo
+        // (si no, la comprobación del paso 3 la bloquearía antes con 404
+        // y nunca llegaríamos a probar la validación del fileName)
         DownloadableApp appMaliciosa = new DownloadableApp();
         appMaliciosa.setId(2L);
         appMaliciosa.setFileName("../../etc/passwd");
+        appMaliciosa.setActivo(true);
 
+        when(appRepository.findById(2L)).thenReturn(Optional.of(appMaliciosa));
         when(downloadService.incrementAndGetApp(eq(2L), anyString()))
                 .thenReturn(appMaliciosa);
 

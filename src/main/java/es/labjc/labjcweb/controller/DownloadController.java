@@ -50,9 +50,11 @@ public class DownloadController {
 
         // Con las descargas desactivadas se envía una lista vacía y la
         // plantilla muestra "Aún no hay aplicaciones disponibles".
-        // Las apps siguen en la BD; no se consulta la tabla.
+        // Con el interruptor encendido, solo se listan las apps marcadas
+        // como activas (ver DownloadableApp.activo); el resto sigue en
+        // la BD pero no se publica.
         List<DownloadableApp> apps = downloadsEnabled
-                ? appRepository.findAll()
+                ? appRepository.findByActivoTrue()
                 : List.of();
 
         model.addAttribute("apps", apps);
@@ -66,9 +68,17 @@ public class DownloadController {
     public ResponseEntity<Resource> downloadFile(@PathVariable Long id,
                                                  HttpServletRequest request) throws IOException {
 
-        // Descargas desactivadas: 404 sin tocar el contador ni el log,
+        // Descargas desactivadas globalmente: 404 sin tocar el contador ni el log,
         // así los enlaces antiguos (/descargar/9, /10, /11...) dejan de funcionar
         if (!downloadsEnabled) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // App concreta no activa: también 404. Así una app oculta en el
+        // listado no se puede saltar la restricción entrando directo por
+        // la URL (/descargar/{id} con un ID antiguo conocido)
+        DownloadableApp requestedApp = appRepository.findById(id).orElse(null);
+        if (requestedApp == null || !requestedApp.isActivo()) {
             return ResponseEntity.notFound().build();
         }
 

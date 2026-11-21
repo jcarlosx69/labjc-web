@@ -1,5 +1,6 @@
 package es.labjc.labjcweb.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,6 +25,13 @@ public class DownloadableApp {
 
     // El contador de descargas para ESTA app
     private long downloadCount = 0;
+
+    // Controla si la app se muestra en /descargas y se puede descargar.
+    // Permite tener apps "en reserva" en la BD sin publicarlas (ver paso 4:
+    // la columna se añade con DEFAULT 0, así las apps ya existentes
+    // quedan ocultas por defecto y se activan una a una a mano).
+    @Column(nullable = false)
+    private boolean activo = false;
 
     // Constructor útil
     public DownloadableApp(String appName, String description, String fileName) {
