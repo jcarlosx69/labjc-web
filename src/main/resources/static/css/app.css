@@ -23,6 +23,9 @@
   --labjc-border: rgba(18, 48, 73, 0.11);
   --labjc-border-strong: rgba(18, 48, 73, 0.22);
 
+  /* Contorno del foco de teclado; las zonas oscuras lo cambian más abajo */
+  --labjc-focus: var(--labjc-navy);
+
   /* Sombras suaves y consistentes */
   --labjc-shadow-xs: 0 1px 3px rgba(18, 48, 73, 0.06);
   --labjc-shadow-sm: 0 4px 16px rgba(18, 48, 73, 0.07);
@@ -241,6 +244,43 @@ main {
   background-color: var(--labjc-cyan-dark);
   border-color: var(--labjc-cyan-dark);
   color: #ffffff;
+}
+
+/* --- FOCO DE TECLADO ---
+   :focus-visible solo se activa al navegar con el teclado, no al hacer clic.
+   El !important es necesario porque Bootstrap pone "outline: 0" en botones y
+   enlaces del menú con selectores más específicos.
+   Excepciones: los campos de texto ya tienen su propio estilo de foco, y
+   .modal recibe el foco al abrirse y se dibujaría un marco en toda la pantalla */
+:focus-visible:not(.form-control, .modal) {
+  outline: 3px solid var(--labjc-focus) !important;
+  outline-offset: 2px;
+}
+
+/* Sin el halo de Bootstrap, que se mezclaría con el contorno */
+.btn:focus-visible,
+.btn-close:focus-visible,
+.nav-link:focus-visible,
+.navbar-toggler:focus-visible {
+  box-shadow: none;
+}
+
+/* La opacidad del enlace también aclararía su contorno */
+.navbar-nav .nav-link:focus-visible {
+  opacity: 1;
+}
+
+/* Fondos oscuros: el navy no se vería */
+.site-footer,
+.workshop-spec,
+.modal-header-navy {
+  --labjc-focus: #f6c46b;
+}
+
+/* Bootstrap invierte los colores de esta X con un filtro, contorno incluido:
+   el negro se ve blanco */
+.btn-close-white {
+  --labjc-focus: #000000;
 }
 
 /* --- ETIQUETAS / BADGES --- */
