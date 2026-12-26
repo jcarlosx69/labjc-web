@@ -2,6 +2,7 @@ package es.labjc.labjcweb.controller;
 
 import es.labjc.labjcweb.model.BlogPost;
 import es.labjc.labjcweb.repository.BlogPostRepository;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,10 +31,17 @@ public class BlogController {
     }
 
     @GetMapping("/blog/{id}")
-    public String blogPost(@PathVariable Long id, Model model) {
-        // 1. Busca el post por su ID. Si no lo encuentra, devuelve un post "vacío" o error.
+    public String blogPost(@PathVariable Long id, Model model, HttpServletResponse response) {
+        // 1. Busca el post por su ID
         BlogPost post = blogPostRepository.findById(id)
-                .orElse(null); // Aquí podríamos redirigir a un error 404
+                .orElse(null);
+
+        // Si no existe, la plantilla muestra "Post no encontrado". Se responde 404
+        // para que los buscadores no indexen la página; con setStatus (y no
+        // sendError) se conserva esa pantalla en vez de saltar a error.html
+        if (post == null) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+        }
 
         // 2. Lo pasa a la plantilla
         model.addAttribute("post", post);
