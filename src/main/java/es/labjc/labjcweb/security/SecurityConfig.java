@@ -10,6 +10,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -26,6 +29,11 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    // Zonas que responden 403, y no 404, a quien no está autenticado
+    private static final RequestMatcher PRIVATE_AREA = new OrRequestMatcher(
+            PathPatternRequestMatcher.withDefaults().matcher("/api/**"),
+            PathPatternRequestMatcher.withDefaults().matcher("/actuator/**"));
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
@@ -98,6 +106,17 @@ public class SecurityConfig {
                 // 🔒 Cualquier otra ruta no listada: también requiere autenticación
                 .anyRequest().authenticated()
             )
+
+            // Respuesta a quien no está autenticado y pide una ruta no pública.
+            // En la web se responde 404: casi siempre es una dirección mal
+            // escrita y "Acceso no permitido" confundía. La API y el actuator
+            // conservan el 403. Los permisos no cambian: la ruta sigue
+            // bloqueada, así que una página nueva que falte en la lista de
+            // rutas públicas de arriba también saldrá como 404.
+            .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) ->
+                response.sendError(PRIVATE_AREA.matches(request)
+                        ? HttpServletResponse.SC_FORBIDDEN
+                        : HttpServletResponse.SC_NOT_FOUND)))
 
             // Añadimos nuestro filtro JWT antes del filtro estándar de usuario/contraseña
             .addFilterBefore(jwtAuthenticationFilter,
