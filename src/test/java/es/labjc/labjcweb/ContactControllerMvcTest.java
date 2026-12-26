@@ -6,6 +6,7 @@ import es.labjc.labjcweb.service.ContactRateLimiterService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,6 +21,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
@@ -88,6 +90,47 @@ class ContactControllerMvcTest {
 
                 // Verificamos que se llamó a save() exactamente una vez
                 verify(contactRepository, times(1)).save(any(ContactMessage.class));
+        }
+
+        @Test
+        @DisplayName("POST /contacto conserva entero un mensaje de 5000 caracteres")
+        void postContacto_mensajeLargo_seGuardaEntero() throws Exception {
+                String mensaje = "a".repeat(5000);
+
+                ContactMessage guardado = enviarYCapturar("Juan Test", mensaje, "Mozilla/5.0");
+
+                assertEquals(mensaje, guardado.getMessage());
+                assertEquals("Mozilla/5.0", guardado.getUserAgent());
+        }
+
+        @Test
+        @DisplayName("POST /contacto recorta lo que no cabe en la BD en vez de fallar")
+        void postContacto_camposExcesivos_seRecortan() throws Exception {
+                ContactMessage guardado = enviarYCapturar(
+                                "n".repeat(300), "a".repeat(20_000), "u".repeat(600));
+
+                assertEquals(255, guardado.getSenderName().length());
+                assertEquals(10_000, guardado.getMessage().length());
+                assertEquals(512, guardado.getUserAgent().length());
+        }
+
+        // Envía el formulario como un usuario legítimo y devuelve lo que se guarda
+        private ContactMessage enviarYCapturar(String nombre, String mensaje, String userAgent)
+                        throws Exception {
+                mockMvc.perform(post("/contacto")
+                                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                                .header("User-Agent", userAgent)
+                                .param("senderName", nombre)
+                                .param("senderEmail", "juan@test.com")
+                                .param("message", mensaje)
+                                .param("website", "")
+                                .param("form_source", "labjc-contacto-web")
+                                .with(csrf()))
+                                .andExpect(redirectedUrl("/contacto-exito"));
+
+                ArgumentCaptor<ContactMessage> captor = ArgumentCaptor.forClass(ContactMessage.class);
+                verify(contactRepository).save(captor.capture());
+                return captor.getValue();
         }
 
         @Test

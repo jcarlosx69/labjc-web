@@ -72,6 +72,7 @@
                     class="form-control"
                     th:field="*{senderName}"
                     placeholder="Escribe tu nombre"
+                    maxlength="255"
                     required
                   />
                 </div>
@@ -84,6 +85,7 @@
                     class="form-control"
                     th:field="*{senderEmail}"
                     placeholder="nombre@ejemplo.com"
+                    maxlength="255"
                     required
                   />
                 </div>
@@ -96,6 +98,7 @@
                     rows="5"
                     th:field="*{message}"
                     placeholder="Escribe tu mensaje aquí..."
+                    maxlength="5000"
                     required
                   ></textarea>
                 </div>
