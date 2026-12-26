@@ -6,7 +6,9 @@
     <title th:text="${post != null ? post.title + ' · labjc.es' : 'Post no encontrado · labjc.es'}">
       Detalle del Post · labjc.es
     </title>
-    <th:block th:replace="~{layout :: head-links}"></th:block>
+    <th:block th:replace="~{layout :: head-links(
+      ${post != null ? post.title : 'Post no encontrado · labjc.es'},
+      ${post != null ? post.excerpt : 'La entrada que buscas no existe o puede haber sido movida.'})}"></th:block>
   </head>
   <body>
     <header th:replace="~{layout :: header}"></header>

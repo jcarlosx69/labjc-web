@@ -4,7 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mensaje enviado · labjc.es</title>
-    <th:block th:replace="~{layout :: head-links}"></th:block>
+    <th:block th:replace="~{layout :: head-links(
+      'Mensaje enviado · labjc.es',
+      'Tu mensaje se ha enviado.')}"></th:block>
   </head>
   <body>
     <header th:replace="~{layout :: header}"></header>

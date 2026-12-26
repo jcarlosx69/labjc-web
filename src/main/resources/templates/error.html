@@ -6,7 +6,9 @@
     <title th:text="${status != null ? 'Error ' + status + ' · labjc.es' : 'Error · labjc.es'}">
       Error · labjc.es
     </title>
-    <th:block th:replace="~{layout :: head-links}"></th:block>
+    <th:block th:replace="~{layout :: head-links(
+      'Error · labjc.es',
+      'No se ha podido mostrar la página.')}"></th:block>
   </head>
   <body>
     <header th:replace="~{layout :: header}"></header>

@@ -5,18 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title th:fragment="title">labjc.es — De la madera al código</title>
 
-    <th:block th:fragment="head-links">
-      <meta
-        name="description"
-        content="Laboratorio digital de Juan Carlos: desarrollo Java, Spring Boot, aplicaciones Android para oposiciones del SCS y notas técnicas."
-      />
+    <!-- pageTitle y pageDescription: lo que se ve en Google y al compartir el
+         enlace (WhatsApp, LinkedIn...). Cada página pasa los suyos -->
+    <th:block th:fragment="head-links(pageTitle, pageDescription)">
+      <meta name="description" th:content="${pageDescription}" />
       <meta property="og:site_name" content="labjc.es" />
       <meta property="og:type" content="website" />
-      <meta property="og:title" content="labjc.es — De la madera al código" />
-      <meta
-        property="og:description"
-        content="Laboratorio digital de Juan Carlos: desarrollo Java, Spring Boot, aplicaciones Android para oposiciones del SCS y notas técnicas."
-      />
+      <meta property="og:title" th:content="${pageTitle}" />
+      <meta property="og:description" th:content="${pageDescription}" />
       <meta property="og:image" content="https://labjc.es/images/og-labjc.png" />
       <meta name="twitter:card" content="summary_large_image" />
       <!-- Iconos: pestaña del navegador y pantalla de inicio del iPhone -->
