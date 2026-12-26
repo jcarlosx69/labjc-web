@@ -19,7 +19,9 @@
       />
       <meta property="og:image" content="https://labjc.es/images/og-labjc.png" />
       <meta name="twitter:card" content="summary_large_image" />
-      <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
+      <!-- Iconos: pestaña del navegador y pantalla de inicio del iPhone -->
+      <link rel="icon" sizes="16x16 32x32 48x48" th:href="@{/favicon.ico}" />
+      <link rel="apple-touch-icon" th:href="@{/images/apple-touch-icon.png}" />
       <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,7 +46,14 @@
         <div class="container" style="max-width: 1120px">
           <!-- LOGO -->
           <a class="navbar-brand" th:href="@{/}">
-            <img th:src="@{/images/logo.png}" alt="labjc.es - laboratorio digital" />
+            <!-- Versión ligera y recortada de logo.png (el original, de 866 KB, no se usa en la web).
+                 width y height reservan el hueco mientras carga; el tamaño final lo da el CSS -->
+            <img
+              th:src="@{/images/logo-nav.png}"
+              width="292"
+              height="152"
+              alt="labjc.es - laboratorio digital"
+            />
           </a>
 
           <!-- BOTÓN HAMBURGUESA -->

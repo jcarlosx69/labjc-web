@@ -64,7 +64,8 @@ class RouteAccessTest {
 
     @ParameterizedTest(name = "{0} sigue siendo pública")
     @ValueSource(strings = { "/", "/blog", "/descargas", "/contacto", "/contacto-exito",
-            "/css/app.css", "/robots.txt", "/actuator/health" })
+            "/css/app.css", "/images/logo-nav.png", "/images/apple-touch-icon.png",
+            "/favicon.ico", "/robots.txt", "/actuator/health" })
     void rutaPublica_200(String path) {
         assertEquals(HttpStatus.OK, visitar(path).getStatusCode());
     }
