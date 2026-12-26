@@ -8,6 +8,7 @@ import es.labjc.labjcweb.repository.ContactMessageRepository;
 import es.labjc.labjcweb.repository.DownloadableAppRepository;
 import es.labjc.labjcweb.service.SiteStatsService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,8 +21,14 @@ import java.util.Map;
 /**
  * Endpoints REST de administración (protegidos por JWT bajo /api/admin/**):
  * resumen, gestión de entradas del blog, aplicaciones descargables y mensajes de contacto.
+ *
+ * Usa el mismo interruptor que la página /admin: si labjc.admin.web.enabled no es
+ * true, Spring no crea este controlador y sus rutas no existen (404 aunque el
+ * token sea válido). El login y las estadísticas no dependen de él porque
+ * también los usa admin.labjc.es.
  */
 @RestController
+@ConditionalOnProperty(name = "labjc.admin.web.enabled", havingValue = "true")
 @RequestMapping("/api/admin")
 public class AdminContentController {
 
