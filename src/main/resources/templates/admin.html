@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Panel de administración · labjc.es</title>
+    <th:block th:replace="~{layout :: head-links}"></th:block>
+  </head>
+  <body>
+    <!-- Barra superior del panel -->
+    <header>
+      <nav class="navbar navbar-expand-lg navbar-light navbar-custom" aria-label="Navegación del panel de administración">
+        <div class="container" style="max-width: 1120px">
+          <a class="navbar-brand" th:href="@{/}">
+            <img th:src="@{/images/logo.png}" alt="labjc.es" />
+          </a>
+
+          <div class="d-flex align-items-center gap-2 ms-auto">
+            <span class="eyebrow-pill d-none d-sm-inline-flex">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              PANEL PRIVADO · JWT
+            </span>
+            <a class="btn btn-outline-navy btn-sm" th:href="@{/}">
+              Ver web pública
+            </a>
+            <button
+              id="btnLogout"
+              type="button"
+              class="btn btn-soft-amber btn-sm d-none"
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-shell">
+      <!-- VISTA 1: LOGIN -->
+      <section id="loginView" class="mx-auto" style="max-width: 460px">
+        <div class="lab-card lab-card-accent">
+          <div class="lab-card-body p-4 p-md-5">
+            <div class="mb-3">
+              <span class="tech-badge tech-badge-amber">Acceso restringido</span>
+            </div>
+            <h1 class="h3 fw-bold mb-2">Administración de labjc.es</h1>
+            <p class="text-muted small mb-4">
+              Inicia sesión para obtener un token JWT temporal y gestionar blog, apps, mensajes y estadísticas.
+            </p>
+
+            <div id="loginError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+            <form id="loginForm" autocomplete="off">
+              <div class="mb-3">
+                <label for="adminUsername" class="form-label">Usuario</label>
+                <input
+                  type="text"
+                  id="adminUsername"
+                  class="form-control"
+                  required
+                  autofocus
+                />
+              </div>
+              <div class="mb-4">
+                <label for="adminPassword" class="form-label">Contraseña</label>
+                <input
+                  type="password"
+                  id="adminPassword"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="d-grid">
+                <button id="btnLoginSubmit" type="submit" class="btn btn-primary btn-lg">
+                  Entrar al panel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: DASHBOARD (visible solo con JWT válido) -->
+      <section id="dashboardView" class="d-none">
+        <!-- Cabecera + acciones globales -->
+        <div class="subpage-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div>
+            <div class="section-kicker">labjc.es // administración</div>
+            <h1 class="h2 fw-bold mb-1">Panel de control</h1>
+            <p class="text-muted small mb-0">
+              Sesión iniciada como <strong id="currentAdminUser">admin</strong>
+              &middot; Interruptor global de descargas:
+              <span id="downloadsSwitchBadge" class="tech-badge ms-1">…</span>
+            </p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button id="btnRefreshAll" type="button" class="btn btn-outline-navy btn-sm px-3">
+              Actualizar datos
+            </button>
+          </div>
+        </div>
+
+        <!-- Notificación flotante inline -->
+        <div id="adminFeedback" class="alert d-none mb-4" role="alert"></div>
+
+        <!-- KPIs -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="lab-card">
+              <div class="lab-card-body py-3">
+                <div class="card-meta mb-1">Visitas portada</div>
+                <div id="kpiVisits" class="h2 fw-bold mb-0 text-navy">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="lab-card">
+              <div class="lab-card-body py-3">
+                <div class="card-meta mb-1">Descargas totales</div>
+                <div id="kpiDownloads" class="h2 fw-bold mb-0 text-navy">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="lab-card">
+              <div class="lab-card-body py-3">
+                <div class="card-meta mb-1">Apps activas</div>
+                <div id="kpiApps" class="h2 fw-bold mb-0 text-navy">0 / 0</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="lab-card lab-card-amber">
+              <div class="lab-card-body py-3">
+                <div class="card-meta mb-1">Mensajes sin leer</div>
+                <div id="kpiUnread" class="h2 fw-bold mb-0 text-navy">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pestañas -->
+        <ul class="nav nav-pills admin-tabs gap-2 mb-4" id="adminTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-stats-btn" data-bs-toggle="pill" data-bs-target="#tab-stats" type="button" role="tab">
+              Estadísticas
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-blog-btn" data-bs-toggle="pill" data-bs-target="#tab-blog" type="button" role="tab">
+              Blog <span id="badgePostsCount" class="badge rounded-pill ms-1">0</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-apps-btn" data-bs-toggle="pill" data-bs-target="#tab-apps" type="button" role="tab">
+              Apps <span id="badgeAppsCount" class="badge rounded-pill ms-1">0</span>
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-messages-btn" data-bs-toggle="pill" data-bs-target="#tab-messages" type="button" role="tab">
+              Mensajes <span id="badgeUnreadCount" class="badge rounded-pill ms-1">0</span>
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- TAB 1: ESTADÍSTICAS -->
+          <div class="tab-pane fade show active" id="tab-stats" role="tabpanel">
+            <div class="row g-4">
+              <div class="col-12 col-lg-5">
+                <div class="lab-card">
+                  <div class="lab-card-body">
+                    <div class="section-kicker mb-1">Histórico por aplicación</div>
+                    <h2 class="h5 fw-bold mb-3">Descargas registradas</h2>
+                    <div id="statsTotalContainer" class="d-grid gap-3">
+                      <p class="text-muted small mb-0">Cargando estadísticas…</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-lg-7">
+                <div class="lab-card">
+                  <div class="lab-card-body">
+                    <div class="section-kicker mb-1">Actividad reciente</div>
+                    <h2 class="h5 fw-bold mb-3">Descargas por día</h2>
+                    <div class="table-responsive">
+                      <table class="table table-sm align-middle mb-0">
+                        <thead>
+                          <tr>
+                            <th>Fecha</th>
+                            <th>Aplicación</th>
+                            <th class="text-end">Descargas</th>
+                          </tr>
+                        </thead>
+                        <tbody id="statsDailyBody">
+                          <tr>
+                            <td colspan="3" class="text-muted small">Sin registros todavía.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: BLOG -->
+          <div class="tab-pane fade" id="tab-blog" role="tabpanel">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <h2 class="h5 fw-bold mb-0">Entradas del blog</h2>
+                <p class="text-muted small mb-0">Edita el HTML de tus artículos o publica notas nuevas.</p>
+              </div>
+              <button id="btnNewPost" type="button" class="btn btn-primary btn-sm px-3">
+                + Nueva entrada
+              </button>
+            </div>
+            <div id="postsListContainer" class="d-grid gap-3"></div>
+          </div>
+
+          <!-- TAB 3: APPS -->
+          <div class="tab-pane fade" id="tab-apps" role="tabpanel">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <h2 class="h5 fw-bold mb-0">Aplicaciones descargables</h2>
+                <p class="text-muted small mb-0">Activa, oculta o edita las fichas de las apps en <code>/descargas</code>.</p>
+              </div>
+              <button id="btnNewApp" type="button" class="btn btn-primary btn-sm px-3">
+                + Nueva app
+              </button>
+            </div>
+            <div id="appsListContainer" class="row g-3"></div>
+          </div>
+
+          <!-- TAB 4: MENSAJES -->
+          <div class="tab-pane fade" id="tab-messages" role="tabpanel">
+            <div class="mb-3">
+              <h2 class="h5 fw-bold mb-0">Mensajes de contacto</h2>
+              <p class="text-muted small mb-0">Mensajes recibidos desde el formulario <code>/contacto</code>, con IP y User-Agent.</p>
+            </div>
+            <div id="messagesListContainer" class="d-grid gap-3"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: Crear / Editar Post -->
+    <div class="modal fade" id="modalPostEditor" tabindex="-1" aria-labelledby="modalPostEditorLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content shadow">
+          <div class="modal-header modal-header-navy">
+            <h5 class="modal-title text-white" id="modalPostEditorLabel">Editar entrada</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <form id="postEditorForm">
+            <div class="modal-body p-4">
+              <input type="hidden" id="postEditId" />
+              <div class="mb-3">
+                <label for="postEditTitle" class="form-label">Título</label>
+                <input type="text" id="postEditTitle" class="form-control" required />
+              </div>
+
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <label for="postEditContent" class="form-label mb-0">Contenido (HTML)</label>
+                <button id="btnTogglePreview" type="button" class="btn btn-outline-navy btn-sm">
+                  Vista previa
+                </button>
+              </div>
+
+              <textarea
+                id="postEditContent"
+                class="form-control font-mono"
+                rows="10"
+                style="font-size: 0.88rem"
+                required
+              ></textarea>
+
+              <div id="postPreviewBox" class="post-content border rounded-3 p-3 bg-white d-none" style="max-height: 360px; overflow-y: auto"></div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary px-4">Guardar entrada</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Crear / Editar App -->
+    <div class="modal fade" id="modalAppEditor" tabindex="-1" aria-labelledby="modalAppEditorLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow">
+          <div class="modal-header modal-header-navy">
+            <h5 class="modal-title text-white" id="modalAppEditorLabel">Editar aplicación</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <form id="appEditorForm">
+            <div class="modal-body p-4">
+              <input type="hidden" id="appEditId" />
+              <div class="mb-3">
+                <label for="appEditName" class="form-label">Nombre de la app</label>
+                <input type="text" id="appEditName" class="form-control" required />
+              </div>
+              <div class="mb-3">
+                <label for="appEditDescription" class="form-label">Descripción</label>
+                <textarea id="appEditDescription" class="form-control" rows="3" required></textarea>
+              </div>
+              <div class="mb-3">
+                <label for="appEditFileName" class="form-label">Nombre del archivo (.apk)</label>
+                <input
+                  type="text"
+                  id="appEditFileName"
+                  class="form-control font-mono"
+                  placeholder="ejemplo-v1.apk"
+                  required
+                />
+                <div class="form-text">Sin rutas ni separadores (solo el nombre de archivo en la carpeta de descargas).</div>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="appEditActivo" />
+                <label class="form-check-label fw-semibold" for="appEditActivo">
+                  Publicada en /descargas
+                </label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-primary px-4">Guardar app</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer th:replace="~{layout :: footer}"></footer>
+    <script th:src="@{/js/admin.js}"></script>
+  </body>
+</html>

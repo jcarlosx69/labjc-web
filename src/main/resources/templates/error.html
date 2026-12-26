@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${status != null ? 'Error ' + status + ' · labjc.es' : 'Error · labjc.es'}">
+      Error · labjc.es
+    </title>
+    <th:block th:replace="~{layout :: head-links}"></th:block>
+  </head>
+  <body>
+    <header th:replace="~{layout :: header}"></header>
+
+    <main class="page-shell">
+      <section class="article-surface text-center">
+        <div class="mb-3">
+          <span class="eyebrow-pill">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span th:text="${status != null ? 'CÓDIGO ' + status : 'AVISO DEL SERVIDOR'}">CÓDIGO 404</span>
+          </span>
+        </div>
+
+        <h1 class="h2 fw-bold mb-3" th:switch="${status}">
+          <span th:case="404">Página no encontrada</span>
+          <span th:case="403">Acceso no permitido</span>
+          <span th:case="500">Ha ocurrido un error inesperado</span>
+          <span th:case="*">No se ha podido completar la petición</span>
+        </h1>
+
+        <p class="text-muted mb-4 mx-auto" style="max-width: 50ch" th:switch="${status}">
+          <span th:case="404">
+            La dirección que buscas no existe o puede haber cambiado de sitio. Puedes volver a la portada o explorar el blog y las descargas.
+          </span>
+          <span th:case="403">
+            No tienes permisos para acceder a este recurso. Si llegaste aquí por error, vuelve a la página principal.
+          </span>
+          <span th:case="*">
+            Algo no salió como esperábamos en el taller. Inténtalo de nuevo en unos instantes o escríbeme si el problema persiste.
+          </span>
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a th:href="@{/}" class="btn btn-primary px-4">&larr; Volver al inicio</a>
+          <a th:href="@{/descargas}" class="btn btn-outline-navy px-4">Ver descargas</a>
+          <a th:href="@{/blog}" class="btn btn-soft-amber px-4">Ir al blog</a>
+        </div>
+      </section>
+    </main>
+
+    <footer th:replace="~{layout :: footer}"></footer>
+  </body>
+</html>

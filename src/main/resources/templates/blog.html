@@ -3,57 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
-    <title th:replace="~{layout :: title}">Blog</title>
+    <title>Blog · labjc.es</title>
     <th:block th:replace="~{layout :: head-links}"></th:block>
-    <style th:replace="~{layout :: style}"></style>
   </head>
   <body>
     <header th:replace="~{layout :: header}"></header>
 
-    <div class="container py-5">
-      <h1 class="mb-4">Blog</h1>
+    <main class="page-shell">
+      <section class="subpage-header">
+        <div class="section-kicker">Cuaderno de notas</div>
+        <h1 class="h2 fw-bold mb-1">Blog</h1>
+        <p class="text-muted mb-0">
+          Apuntes técnicos, reflexiones sobre tecnología e inteligencia artificial, y aprendizajes del día a día.
+        </p>
+      </section>
 
       <!-- Mensaje si la lista está vacía -->
-      <p class="text-muted" th:if="${posts.isEmpty()}">
-        Aún no hay entradas en el blog.
-      </p>
+      <div class="lab-card p-4 text-center" th:if="${posts.isEmpty()}">
+        <p class="text-muted mb-0">Aún no hay entradas en el blog.</p>
+      </div>
 
       <!-- Listado de entradas -->
-      <div class="row gy-4" th:if="${!posts.isEmpty()}">
+      <section class="row g-4" th:if="${!posts.isEmpty()}">
         <div class="col-12 col-md-6 col-lg-4" th:each="post : ${posts}">
-          <article class="card h-100 shadow-sm card-accent">
-            <div class="card-body">
-              <h2 class="h4 mb-2">
+          <article class="lab-card lab-card-amber">
+            <div class="lab-card-body">
+              <div class="card-meta mb-2">
+                <time th:text="${#temporals.format(post.createdAt, 'dd/MM/yyyy')}">
+                  01/01/2025
+                </time>
+                <span>&middot;</span>
+                <span th:text="${post.readingTimeMinutes} + ' min de lectura'">
+                  3 min de lectura
+                </span>
+              </div>
+
+              <h2 class="h4 fw-bold mb-2">
                 <a
                   th:href="@{/blog/{id}(id=${post.id})}"
-                  class="text-decoration-none"
-                >
-                  <span th:text="${post.title}">Título del post</span>
-                </a>
+                  class="text-decoration-none text-reset"
+                  th:text="${post.title}"
+                >Título del post</a>
               </h2>
-              <p class="text-muted mb-3">
-                <time
-                  th:text="${#temporals.format(post.createdAt, 'dd/MM/yyyy')}"
-                  >01/01/2025</time
-                >
-              </p>
-              <p class="card-text mb-3" th:text="${post.excerpt}">
+
+              <p class="text-muted small mb-4" th:text="${post.excerpt}">
                 Extracto del contenido del post…
               </p>
-              <div>
+
+              <div class="mt-auto pt-2">
                 <a
-                  class="btn btn-sm btn-primary"
+                  class="btn btn-sm btn-primary px-3"
                   th:href="@{/blog/{id}(id=${post.id})}"
                 >
-                  Leer más…
+                  Leer artículo &rarr;
                 </a>
               </div>
             </div>
           </article>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
 
     <footer th:replace="~{layout :: footer}"></footer>
   </body>

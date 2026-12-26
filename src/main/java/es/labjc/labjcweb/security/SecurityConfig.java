@@ -76,10 +76,11 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // ✅ Rutas públicas de la web Thymeleaf — sin cambios
+                // ✅ Rutas públicas de la web Thymeleaf
+                // (/admin solo sirve la carcasa de login; todos los datos viven tras /api/admin/** con JWT)
                 .requestMatchers("/", "/blog/**", "/descargas/**",
                  "/descargar/**", "/contacto/**",
-                 "/contacto-exito").permitAll()
+                 "/contacto-exito", "/admin", "/error", "/robots.txt", "/favicon.ico").permitAll()
 
                 // ✅ Recursos estáticos (CSS, JS, imágenes)
                 .requestMatchers("/css/**", "/js/**", "/images/**",

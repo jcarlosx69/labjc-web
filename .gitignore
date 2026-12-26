@@ -35,3 +35,6 @@ build/
 # Perfil local con credenciales de desarrollo (no subir al repositorio)
 src/main/resources/application-local.properties
 .env
+
+# Metadatos locales de herramientas de sincronización
+sync.ffs_db

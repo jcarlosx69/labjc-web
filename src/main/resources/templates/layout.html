@@ -3,299 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title th:fragment="title">labjc.es</title>
+    <title th:fragment="title">labjc.es — De la madera al código</title>
 
     <th:block th:fragment="head-links">
+      <meta
+        name="description"
+        content="Laboratorio digital de Juan Carlos: desarrollo Java, Spring Boot, aplicaciones Android para oposiciones del SCS y notas técnicas."
+      />
+      <meta property="og:site_name" content="labjc.es" />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content="labjc.es — De la madera al código" />
+      <meta
+        property="og:description"
+        content="Laboratorio digital de Juan Carlos: desarrollo Java, Spring Boot, aplicaciones Android para oposiciones del SCS y notas técnicas."
+      />
+      <meta property="og:image" content="https://labjc.es/images/og-labjc.png" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
       <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" />
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      />
+      <link rel="stylesheet" th:href="@{/css/app.css}" />
     </th:block>
 
-    <style th:fragment="style">
-      /* --- PALETA DE MARCA (a partir del logo: matraz navy + acento cian) --- */
-      :root {
-        --labjc-navy: #123049; /* navy del logo/wordmark */
-        --labjc-navy-deep: #0a2035; /* footer, sombras profundas */
-        --labjc-cyan: #128fbf; /* acento principal (burbujas/circuito del logo) */
-        --labjc-cyan-dark: #0d6f96; /* hover de acento */
-        --labjc-cyan-soft: #e6f4fa; /* fondos suaves con tinte cian */
-        --labjc-amber: #f0a202; /* acento cálido puntual (novedades/CTA secundaria) */
-        --labjc-steel: #5c7a90; /* tono neutro frío para variar badges */
-        --labjc-cream: #faf7f3; /* fondo de página, a juego con el logo */
-        --labjc-ink: #1c2a33; /* texto de cuerpo */
-
-        /* Enlaces de Bootstrap con el acento cian de marca */
-        --bs-link-color-rgb: 18, 143, 191;
-        --bs-link-hover-color-rgb: 13, 111, 150;
-      }
-
-      /* --- BASE --- */
-      html {
-        height: 100%;
-      }
-
-      body {
-        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        background: linear-gradient(180deg, var(--labjc-cream) 0%, #ffffff 55%);
-        color: var(--labjc-ink);
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        font-size: 16px;
-      }
-
-      h1, h2, h3, h4, h5, h6 {
-        font-family: "Space Grotesk", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        color: var(--labjc-navy);
-        letter-spacing: -0.01em;
-      }
-
-      /* --- NAVBAR ESCRITORIO --- */
-      .navbar-custom {
-        background-color: #fffdfb !important; /* blanco cálido, a juego con el logo */
-        border-bottom: 1px solid rgba(18, 48, 73, 0.08);
-        box-shadow: 0 1px 14px rgba(18, 48, 73, 0.05);
-        padding-top: 0.35rem;
-        padding-bottom: 0.35rem;
-        height: auto; /* permite crecer cuando se despliega el menú */
-      }
-
-      .navbar-custom .container-fluid {
-        align-items: center;
-      }
-
-      /* Logo */
-      .navbar-brand {
-        padding: 0;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-      }
-
-      .navbar-brand img {
-        max-height: 40px; /* ajusta aquí si quieres más o menos */
-        width: auto;
-        height: auto;
-        object-fit: contain;
-        margin-left: 8px;
-      }
-
-      /* Enlaces de navegación */
-      .navbar-nav .nav-link {
-        color: var(--labjc-navy) !important;
-        opacity: 0.72;
-        font-size: 0.95rem;
-        font-weight: 500;
-        padding: 0.35rem 1rem !important;
-        display: flex;
-        align-items: center;
-        border-bottom: 2px solid transparent;
-        transition:
-          background 0.2s ease,
-          color 0.2s ease,
-          opacity 0.2s ease,
-          border-color 0.2s ease;
-        white-space: nowrap;
-      }
-
-      .navbar-nav .nav-link:hover {
-        color: var(--labjc-navy) !important;
-        opacity: 1;
-        background-color: var(--labjc-cyan-soft);
-        border-bottom-color: var(--labjc-cyan);
-      }
-
-      /* Botón hamburguesa */
-      .navbar-toggler {
-        border: 1px solid rgba(18, 48, 73, 0.35);
-        margin-right: 0.75rem;
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.25rem;
-      }
-
-      /* Cuando el menú está desplegado, que tenga fondo y espacio */
-      .navbar-custom .navbar-collapse.show {
-        background-color: #fffdfb;
-        border-top: 1px solid rgba(18, 48, 73, 0.08);
-        padding-bottom: 0.75rem;
-      }
-
-      /* --- CONTENIDO PRINCIPAL --- */
-      .container-main {
-        flex-grow: 1;
-        width: 100%;
-        max-width: 1000px;
-        margin: 1.5rem auto 2rem auto;
-        padding: 1.5rem;
-        background: white;
-        border: 1px solid rgba(18, 48, 73, 0.05);
-        border-radius: 8px;
-        box-shadow: 0 2px 18px rgba(18, 48, 73, 0.06);
-      }
-
-      /* Tarjetas de contenido (posts, apps, secciones destacadas) */
-      .card {
-        border-color: rgba(18, 48, 73, 0.08);
-      }
-
-      .card-accent {
-        border-top: 3px solid var(--labjc-cyan);
-        transition:
-          transform 0.15s ease,
-          box-shadow 0.15s ease;
-      }
-
-      .card-accent:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 10px 24px rgba(18, 48, 73, 0.12);
-      }
-
-      /* Panel destacado del hero */
-      .hero-panel {
-        background: linear-gradient(135deg, var(--labjc-cyan-soft) 0%, #ffffff 65%);
-        border-color: rgba(18, 48, 73, 0.08) !important;
-      }
-
-      /* --- FOOTER --- */
-      footer {
-        background: var(--labjc-navy-deep);
-        color: rgba(255, 255, 255, 0.65);
-        text-align: center;
-        padding: 1.5rem;
-        margin-top: auto;
-        font-size: 0.9rem;
-      }
-
-      footer a.text-light:hover {
-        color: var(--labjc-cyan) !important;
-      }
-
-      /* --- RESPONSIVE (MÓVIL) --- */
-      @media (max-width: 992px) {
-        body {
-          font-size: 17px;
-        }
-
-        .navbar-brand img {
-          max-height: 32px;
-        }
-
-        /* Mismo fondo cálido también para el bloque colapsado */
-        .navbar-custom .navbar-collapse {
-          background-color: #fffdfb;
-          margin-top: 0.25rem;
-        }
-
-        /* Enlaces grandes y fáciles de pulsar */
-        .navbar-nav .nav-link {
-          padding: 0.85rem 1.25rem !important;
-          font-size: 1.05rem;
-          opacity: 1;
-          border-top: 1px solid rgba(18, 48, 73, 0.1);
-          border-bottom: none;
-          color: var(--labjc-navy) !important;
-        }
-
-        .container-main {
-          margin: 1rem auto;
-          padding: 1.25rem;
-          width: 95%;
-          border-radius: 4px;
-        }
-
-        h1 {
-          font-size: 1.8rem;
-        }
-        h2 {
-          font-size: 1.5rem;
-        }
-      }
-
-      /* --- ANIMACIONES / TRANSICIONES --- */
-
-      /* Animación de entrada suave para el contenedor principal */
-      @keyframes fadeUp {
-        from {
-          opacity: 0;
-          transform: translateY(12px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .container-main {
-        animation: fadeUp 0.45s ease-out both;
-      }
-
-      /* Transición mejorada para botones (feedback UX) */
-      .btn {
-        transition:
-          transform 0.12s ease,
-          box-shadow 0.12s ease,
-          background-color 0.12s ease,
-          border-color 0.12s ease;
-      }
-
-      .btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 18px rgba(18, 48, 73, 0.12);
-      }
-
-      .btn:active {
-        transform: translateY(0);
-        box-shadow: none;
-      }
-
-      /* Botón principal con la identidad cian del logo */
-      .btn-primary {
-        background-color: var(--labjc-cyan);
-        border-color: var(--labjc-cyan);
-      }
-      .btn-primary:hover {
-        background-color: var(--labjc-cyan-dark);
-        border-color: var(--labjc-cyan-dark);
-      }
-
-      .btn-outline-primary {
-        color: var(--labjc-cyan);
-        border-color: var(--labjc-cyan);
-      }
-      .btn-outline-primary:hover {
-        background-color: var(--labjc-cyan);
-        border-color: var(--labjc-cyan);
-      }
-
-      .btn-outline-dark {
-        color: var(--labjc-navy);
-        border-color: var(--labjc-navy);
-      }
-      .btn-outline-dark:hover {
-        background-color: var(--labjc-navy);
-        border-color: var(--labjc-navy);
-      }
-
-      /* Enlaces destacados (cards y CTA) */
-      a.text-decoration-none.fw-bold {
-        color: var(--labjc-navy);
-      }
-      a.text-decoration-none.fw-bold:hover {
-        color: var(--labjc-cyan) !important;
-      }
-    </style>
+    <!-- Mantenido vacío por compatibilidad si alguna vista antigua lo referencia -->
+    <style th:fragment="style"></style>
   </head>
 
   <body>
     <header th:fragment="header">
-      <nav class="navbar navbar-expand-lg navbar-light navbar-custom">
-        <div class="container-fluid">
-          <!-- LOGO (incluye el wordmark "labjc.es") -->
+      <nav class="navbar navbar-expand-lg navbar-light navbar-custom" aria-label="Navegación principal">
+        <div class="container" style="max-width: 1120px">
+          <!-- LOGO -->
           <a class="navbar-brand" th:href="@{/}">
             <img th:src="@{/images/logo.png}" alt="labjc.es - laboratorio digital" />
           </a>
@@ -308,25 +55,55 @@
             data-bs-target="#menuPrincipal"
             aria-controls="menuPrincipal"
             aria-expanded="false"
-            aria-label="Toggle navigation"
+            aria-label="Abrir menú de navegación"
           >
             <span class="navbar-toggler-icon"></span>
           </button>
 
           <!-- MENÚ -->
           <div class="collapse navbar-collapse" id="menuPrincipal">
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
               <li class="nav-item">
-                <a class="nav-link" th:href="@{/}">Bienvenida</a>
+                <a
+                  class="nav-link"
+                  th:classappend="${activeNav == 'inicio'} ? 'active'"
+                  th:href="@{/}"
+                >Bienvenida</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" th:href="@{/blog}">Blog</a>
+                <a
+                  class="nav-link"
+                  th:classappend="${activeNav == 'blog'} ? 'active'"
+                  th:href="@{/blog}"
+                >Blog</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" th:href="@{/descargas}">Descargas</a>
+                <a
+                  class="nav-link"
+                  th:classappend="${activeNav == 'descargas'} ? 'active'"
+                  th:href="@{/descargas}"
+                >Descargas</a>
               </li>
               <li class="nav-item">
-                <a class="nav-link" th:href="@{/contacto}">Contacto</a>
+                <a
+                  class="nav-link"
+                  th:classappend="${activeNav == 'contacto'} ? 'active'"
+                  th:href="@{/contacto}"
+                >Contacto</a>
+              </li>
+              <li class="nav-item ms-lg-2">
+                <a
+                  class="nav-github-btn"
+                  href="https://github.com/jcarlosx69/labjc-web"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Repositorio de labjc-web en GitHub"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+                  </svg>
+                  <span>GitHub</span>
+                </a>
               </li>
             </ul>
           </div>
@@ -334,21 +111,40 @@
       </nav>
     </header>
 
-    <div class="container-main">
+    <main class="page-shell">
       <div th:fragment="content"></div>
-    </div>
+    </main>
 
-    <footer th:fragment="footer">
-      <p>&copy; 2025 labjc.es</p>
-      <p class="mb-0">
-        <strong>Contacto:</strong>
-        <a
-          href="mailto:contacto@labjc.es"
-          class="text-light text-decoration-underline"
-        >
-          contacto@labjc.es
-        </a>
-      </p>
+    <footer th:fragment="footer" class="site-footer">
+      <div class="footer-inner">
+        <div class="row gy-3 align-items-center">
+          <div class="col-12 col-md-6 text-center text-md-start">
+            <div class="fw-semibold text-white mb-1">
+              &copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> labjc.es
+            </div>
+            <p class="mb-0 small">
+              De la madera al código · Laboratorio digital de Juan Carlos
+            </p>
+          </div>
+
+          <div class="col-12 col-md-6 text-center text-md-end">
+            <div class="d-flex flex-wrap justify-content-center justify-content-md-end gap-3 mb-1">
+              <a th:href="@{/blog}">Blog</a>
+              <a th:href="@{/descargas}">Descargas</a>
+              <a th:href="@{/contacto}">Contacto</a>
+              <a
+                href="https://github.com/jcarlosx69/labjc-web"
+                target="_blank"
+                rel="noopener noreferrer"
+              >GitHub</a>
+            </div>
+            <div class="small">
+              Contacto directo:
+              <a href="mailto:contacto@labjc.es" class="fw-semibold">contacto@labjc.es</a>
+            </div>
+          </div>
+        </div>
+      </div>
       <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     </footer>
   </body>

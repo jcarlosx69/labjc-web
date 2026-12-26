@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -39,15 +39,15 @@ class DownloadControllerMvcTest {
     private MockMvc mockMvc;
 
     // Mockeamos los dos beans que usa el controlador
-    @MockBean
+    @MockitoBean
     private DownloadableAppRepository appRepository;
 
-    @MockBean
+    @MockitoBean
     private DownloadService downloadService;
 
     //Mockeamos el rate limiter para que no interfiera en los tests
     //En proucción si limita, pero en tests siempre permitimos la petición
-    @MockBean
+    @MockitoBean
     private RateLimiterService rateLimiterService;
 
     @BeforeEach

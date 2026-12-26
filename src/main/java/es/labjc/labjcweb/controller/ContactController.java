@@ -31,6 +31,7 @@ public class ContactController {
     public String showContactForm(Model model) {
         // Crea un objeto vacío para que Thymeleaf pueda rellenarlo
         model.addAttribute("contactMessage", new ContactMessage());
+        model.addAttribute("activeNav", "contacto");
         return "contacto"; // Devuelve /resources/templates/contacto.html
     }
 

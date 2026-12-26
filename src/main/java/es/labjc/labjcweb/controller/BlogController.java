@@ -18,11 +18,12 @@ public class BlogController {
 
     @GetMapping("/blog")
     public String blogList(Model model) {
-        // 1. Busca TODOS los posts en la BBDD
-        List<BlogPost> posts = blogPostRepository.findAll();
+        // 1. Busca TODOS los posts en la BBDD ordenados del más reciente al más antiguo
+        List<BlogPost> posts = blogPostRepository.findAllByOrderByCreatedAtDesc();
 
         // 2. Los pasa a la plantilla
         model.addAttribute("posts", posts);
+        model.addAttribute("activeNav", "blog");
 
         // 3. Devuelve el HTML (buscará /resources/templates/blog.html)
         return "blog";
@@ -36,6 +37,7 @@ public class BlogController {
 
         // 2. Lo pasa a la plantilla
         model.addAttribute("post", post);
+        model.addAttribute("activeNav", "blog");
 
         // 3. Devuelve el HTML (buscará /resources/templates/post-detail.html)
         return "post-detail";

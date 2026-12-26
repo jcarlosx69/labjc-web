@@ -37,7 +37,7 @@ public class BlogPost {
     }
 
     // Extracto en texto plano para el listado del blog (no persistido: no crea columna)
-    private static final int EXCERPT_LENGTH = 150;
+    private static final int EXCERPT_LENGTH = 155;
 
     public String getExcerpt() {
         if (content == null) {
@@ -47,6 +47,24 @@ public class BlogPost {
         if (plainText.length() <= EXCERPT_LENGTH) {
             return plainText;
         }
-        return plainText.substring(0, EXCERPT_LENGTH).trim() + "…";
+        String cut = plainText.substring(0, EXCERPT_LENGTH);
+        int lastSpace = cut.lastIndexOf(' ');
+        if (lastSpace > EXCERPT_LENGTH / 2) {
+            cut = cut.substring(0, lastSpace);
+        }
+        return cut.replaceAll("[,.;:!?]+$", "").trim() + "…";
+    }
+
+    // Tiempo estimado de lectura en minutos (no persistido: no crea columna)
+    public int getReadingTimeMinutes() {
+        if (content == null || content.isBlank()) {
+            return 1;
+        }
+        String plainText = content.replaceAll("<[^>]+>", " ").replaceAll("\\s+", " ").trim();
+        if (plainText.isEmpty()) {
+            return 1;
+        }
+        int words = plainText.split("\\s+").length;
+        return Math.max(1, (int) Math.ceil(words / 200.0));
     }
 }

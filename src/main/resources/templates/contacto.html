@@ -3,101 +3,126 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
-    <title th:replace="~{layout :: title}">Contacto</title>
+    <title>Contacto · labjc.es</title>
     <th:block th:replace="~{layout :: head-links}"></th:block>
-    <style th:replace="~{layout :: style}"></style>
   </head>
   <body>
     <header th:replace="~{layout :: header}"></header>
 
-    <div class="container py-5">
-      <h1 class="mb-4">Contacto</h1>
-
-      <p class="lead mb-4">
-        Si quieres ponerte en contacto conmigo, proponer una colaboración o
-        simplemente comentar algún proyecto, completa el siguiente formulario.
-        Estaré encantado de leerte.
-      </p>
-
-      <!-- Bloque de datos de contacto directos -->
-      <div class="mb-4 p-3 border rounded-3 bg-light">
-        <h2 class="h5 mb-2">Dirección de contacto directa</h2>
-        <p class="mb-1">
-          <strong>Email:</strong>
-          <a href="mailto:contacto@labjc.es">contacto@labjc.es</a>
+    <main class="page-shell">
+      <section class="subpage-header">
+        <div class="section-kicker">Hablemos</div>
+        <h1 class="h2 fw-bold mb-1">Contacto</h1>
+        <p class="text-muted mb-0">
+          ¿Tienes alguna sugerencia para las apps, una consulta técnica o quieres comentar un proyecto? Escríbeme sin compromiso.
         </p>
-        <p class="mb-0 small text-muted">
-          Puedes escribirme directamente a este correo o usar el formulario de
-          abajo.
-        </p>
+      </section>
+
+      <div class="row g-4 align-items-start">
+        <!-- Columna izquierda: canales directos -->
+        <div class="col-12 col-lg-5">
+          <div class="lab-card lab-card-amber mb-4">
+            <div class="lab-card-body">
+              <div class="section-kicker mb-1">Correo directo</div>
+              <h2 class="h5 fw-bold mb-2">contacto@labjc.es</h2>
+              <p class="small text-muted mb-3">
+                Puedes escribirme directamente por correo electrónico o utilizar el formulario. Leo todos los mensajes personalmente.
+              </p>
+              <a href="mailto:contacto@labjc.es" class="btn btn-outline-navy btn-sm align-self-start">
+                Abrir cliente de correo &rarr;
+              </a>
+            </div>
+          </div>
+
+          <div class="lab-card">
+            <div class="lab-card-body">
+              <div class="section-kicker mb-1">Código abierto</div>
+              <h2 class="h5 fw-bold mb-2">GitHub · jcarlosx69</h2>
+              <p class="small text-muted mb-3">
+                Si te interesa cómo está construida esta web o quieres echar un vistazo a mis repositorios de Java y Spring Boot:
+              </p>
+              <a
+                href="https://github.com/jcarlosx69/labjc-web"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="section-link"
+              >
+                github.com/jcarlosx69/labjc-web &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: formulario -->
+        <div class="col-12 col-lg-7">
+          <div class="lab-card lab-card-accent">
+            <div class="lab-card-body p-4">
+              <h2 class="h4 fw-bold mb-3">Envíame un mensaje</h2>
+
+              <form
+                th:action="@{/contacto}"
+                th:object="${contactMessage}"
+                method="post"
+              >
+                <div class="mb-3">
+                  <label for="senderName" class="form-label">Tu Nombre</label>
+                  <input
+                    type="text"
+                    id="senderName"
+                    class="form-control"
+                    th:field="*{senderName}"
+                    placeholder="Escribe tu nombre"
+                    required
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="senderEmail" class="form-label">Tu Email</label>
+                  <input
+                    type="email"
+                    id="senderEmail"
+                    class="form-control"
+                    th:field="*{senderEmail}"
+                    placeholder="nombre@ejemplo.com"
+                    required
+                  />
+                </div>
+
+                <div class="mb-4">
+                  <label for="message" class="form-label">Tu Mensaje</label>
+                  <textarea
+                    id="message"
+                    class="form-control"
+                    rows="5"
+                    th:field="*{message}"
+                    placeholder="Escribe tu mensaje aquí..."
+                    required
+                  ></textarea>
+                </div>
+
+                <!-- HONEYPOT: campo trampa para bots -->
+                <div style="position: absolute; left: -9999px; opacity: 0;" aria-hidden="true">
+                  <label for="website">No rellenar</label>
+                  <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <!-- CAMPO TESTIGO: confirma que el formulario se cargó desde esta página -->
+                <input type="hidden" name="form_source" value="labjc-contacto-web" />
+
+                <!-- Token CSRF -->
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                <div class="d-grid d-sm-flex justify-content-sm-end">
+                  <button type="submit" class="btn btn-primary btn-lg px-5">
+                    Enviar Mensaje
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <form
-        th:action="@{/contacto}"
-        th:object="${contactMessage}"
-        method="post"
-        class="mx-auto"
-        style="max-width: 600px"
-      >
-        <div class="mb-3">
-          <label for="senderName" class="form-label">Tu Nombre</label>
-          <input
-            type="text"
-            id="senderName"
-            class="form-control"
-            th:field="*{senderName}"
-            placeholder="Escribe tu nombre"
-            required
-          />
-        </div>
-
-        <div class="mb-3">
-          <label for="senderEmail" class="form-label">Tu Email</label>
-          <input
-            type="email"
-            id="senderEmail"
-            class="form-control"
-            th:field="*{senderEmail}"
-            placeholder="nombre@ejemplo.com"
-            required
-          />
-        </div>
-
-        <div class="mb-4">
-          <label for="message" class="form-label">Tu Mensaje</label>
-          <textarea
-            id="message"
-            class="form-control"
-            rows="5"
-            th:field="*{message}"
-            placeholder="Escribe tu mensaje aquí..."
-            required
-          ></textarea>
-        </div>
-
-        <!-- HONEYPOT: campo trampa para bots -->
-        <!-- Oculto visualmente con CSS, un humano nunca lo ve ni lo rellena -->
-        <!-- Un bot que rellena todos los campos lo enviará con valor, delatándose -->
-        <div style="position: absolute; left: -9999px; opacity: 0;" aria-hidden="true">
-          <label for="website">No rellenar</label>
-          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <!-- CAMPO TESTIGO: confirma que el formulario se cargó desde esta página -->
-        <!-- Un POST directo al endpoint (sin pasar por el HTML) no lo incluirá -->
-        <input type="hidden" name="form_source" value="labjc-contacto-web" />
-
-        <!-- Token CSRF: Spring Security expone _csrf automáticamente en el request -->
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-
-        <div class="text-center">
-          <button type="submit" class="btn btn-primary btn-lg px-5">
-            Enviar Mensaje
-          </button>
-        </div>
-      </form>
-    </div>
+    </main>
 
     <footer th:replace="~{layout :: footer}"></footer>
   </body>

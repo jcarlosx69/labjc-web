@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,12 +31,12 @@ class ContactControllerMvcTest {
         @Autowired
         private MockMvc mockMvc;
 
-        @MockBean
+        @MockitoBean
         private ContactMessageRepository contactRepository;
 
         // Mockeamos el rate limiter de contacto para que no interfiera en los
         // tests existentes (en producción sí limita, en tests siempre se permite)
-        @MockBean
+        @MockitoBean
         private ContactRateLimiterService contactRateLimiterService;
 
         @BeforeEach

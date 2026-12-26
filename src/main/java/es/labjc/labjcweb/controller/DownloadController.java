@@ -58,6 +58,7 @@ public class DownloadController {
                 : List.of();
 
         model.addAttribute("apps", apps);
+        model.addAttribute("activeNav", "descargas");
         // El contador total ("totalDownloads") se ha retirado de la vista
 
         return "descargas";

@@ -3,26 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
-    <title th:replace="~{layout :: title}">Mensaje Enviado</title>
+    <title>Mensaje enviado · labjc.es</title>
     <th:block th:replace="~{layout :: head-links}"></th:block>
-    <style th:replace="~{layout :: style}"></style>
   </head>
   <body>
     <header th:replace="~{layout :: header}"></header>
 
-    <div class="container text-center py-5">
-      <h1 class="mb-4">¡Mensaje Enviado!</h1>
+    <main class="page-shell">
+      <div class="article-surface text-center">
+        <div class="icon-box mx-auto mb-3" style="width: 56px; height: 56px" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
 
-      <p class="lead mb-4">
-        Gracias por ponerte en contacto conmigo. He recibido tu mensaje y te
-        responderé lo antes posible.
-      </p>
+        <h1 class="h2 fw-bold mb-3">¡Mensaje enviado!</h1>
 
-      <a th:href="@{/}" class="btn btn-primary btn-lg px-4">
-        ⬅ Volver a la página principal
-      </a>
-    </div>
+        <p class="text-muted mb-4 mx-auto" style="max-width: 48ch">
+          Gracias por ponerte en contacto conmigo. He recibido tu mensaje y te
+          responderé lo antes posible.
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a th:href="@{/}" class="btn btn-primary px-4">
+            &larr; Volver a la página principal
+          </a>
+          <a th:href="@{/descargas}" class="btn btn-outline-navy px-4">
+            Ver descargas
+          </a>
+        </div>
+      </div>
+    </main>
 
     <footer th:replace="~{layout :: footer}"></footer>
   </body>

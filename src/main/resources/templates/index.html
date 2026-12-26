@@ -3,106 +3,329 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" th:href="@{/images/logo.png}" />
-    <title th:replace="~{layout :: title}">Bienvenida</title>
+    <title>labjc.es — De la madera al código</title>
     <th:block th:replace="~{layout :: head-links}"></th:block>
-    <style th:replace="~{layout :: style}"></style>
   </head>
   <body>
     <header th:replace="~{layout :: header}"></header>
 
-    <div class="container-main">
-      <section class="mb-5">
+    <main class="page-shell">
+      <!-- HERO: Identidad + Ficha de taller -->
+      <section class="hero-card">
         <div class="row g-4 align-items-stretch">
-          <!-- HERO -->
-          <div class="col-12">
-            <div class="h-100 p-4 p-md-5 hero-panel rounded-3 border shadow-sm">
-              <h1 class="display-6 fw-bold mb-3">
-                De la madera al código
-              </h1>
-              <p
-                class="mb-4 text-muted"
-                style="font-size: 1.1em; line-height: 1.6"
+          <div class="col-12 col-lg-7 d-flex flex-column justify-content-center">
+            <div class="mb-3">
+              <span class="eyebrow-pill">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                TALLER DIGITAL · JAVA &amp; ANDROID · 2.º DAM
+              </span>
+            </div>
+
+            <h1 class="hero-title">
+              De la madera al <span class="accent-word">código</span>
+            </h1>
+
+            <p class="hero-lead mb-4">
+              Hola, soy <strong>Juan Carlos</strong>, un carpintero reciclado a
+              desarrollador de software. Antes construía muebles a medida; ahora
+              construyo <strong>aplicaciones Android</strong> y servicios en
+              <strong>Java y Spring Boot</strong>. Este espacio es mi
+              laboratorio digital, desplegado y mantenido desde mi propio servidor.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 gap-sm-3">
+              <a class="btn btn-primary btn-lg px-4" th:href="@{/descargas}">
+                Ver mis apps
+              </a>
+              <a class="btn btn-outline-navy btn-lg px-4" th:href="@{/blog}">
+                Leer el blog
+              </a>
+              <button
+                type="button"
+                class="btn btn-soft-amber btn-lg px-4"
+                data-bs-toggle="modal"
+                data-bs-target="#modalProyecto"
               >
-                Hola, soy Juan Carlos, un
-                <strong>carpintero reciclado a desarrollador Java</strong>.
-                Antes construía muebles; ahora construyo
-                <strong>software</strong>. Este sitio es mi
-                <strong>laboratorio digital</strong> donde experimento con Java
-                y Spring Boot.
-              </p>
+                Sobre este proyecto
+              </button>
+            </div>
+          </div>
 
-              <div class="d-grid gap-3 d-md-flex justify-content-md-start">
-                <a class="btn btn-primary btn-lg px-4" th:href="@{/blog}"
-                  >Ver mis notas</a
-                >
+          <div class="col-12 col-lg-5">
+            <aside class="workshop-spec" aria-label="Ficha técnica del laboratorio">
+              <div class="workshop-spec-header">
+                <span class="font-mono small text-info">labjc.es // taller</span>
+                <div class="spec-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <ul class="spec-list">
+                <li>
+                  <span class="spec-key">recorrido</span>
+                  <span class="spec-val">Carpintería → 2.º de DAM</span>
+                </li>
+                <li>
+                  <span class="spec-key">backend</span>
+                  <span class="spec-val">Java 17 · Spring Boot 3.5 · MariaDB</span>
+                </li>
+                <li>
+                  <span class="spec-key">seguridad</span>
+                  <span class="spec-val">Spring Security · JWT · Rate Limit</span>
+                </li>
+                <li>
+                  <span class="spec-key">proyectos</span>
+                  <span class="spec-val">Apps Android (SCS) y utilidades</span>
+                </li>
+                <li>
+                  <span class="spec-key">hosting</span>
+                  <span class="spec-val">Servidor propio · Cloudflare Tunnel</span>
+                </li>
+              </ul>
+
+              <div class="workshop-spec-footer">
+                <span class="font-mono">jcarlosx69/labjc-web</span>
                 <a
-                  class="btn btn-outline-dark btn-lg px-4"
-                  th:href="@{/descargas}"
-                  >Ver mis apps</a
-                >
+                  href="https://github.com/jcarlosx69/labjc-web"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >Ver en GitHub &rarr;</a>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
 
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary btn-lg px-4"
-                  data-bs-toggle="modal"
-                  data-bs-target="#modalProyecto"
-                >
-                  Sobre este proyecto
-                </button>
+      <!-- DEL TALLER AL TECLADO -->
+      <section class="section-block" aria-label="Filosofía de trabajo">
+        <div class="craft-strip">
+          <div class="row g-4">
+            <div class="col-12 col-md-4">
+              <div class="craft-item">
+                <div class="icon-box icon-box-amber" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="h6 fw-bold mb-1">Medir dos veces, cortar una</h2>
+                  <p class="small text-muted mb-0">
+                    La misma disciplina del taller aplicada al código: arquitectura clara, validaciones y tests automatizados.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <div class="craft-item">
+                <div class="icon-box" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+                    <line x1="12" y1="18" x2="12.01" y2="18"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="h6 fw-bold mb-1">Software con uso real</h2>
+                  <p class="small text-muted mb-0">
+                    Apps Android sin publicidad ni rastreadores pensadas para ayudar en la preparación de oposiciones del SCS.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <div class="craft-item">
+                <div class="icon-box" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+                    <line x1="6" y1="6" x2="6.01" y2="6"/>
+                    <line x1="6" y1="18" x2="6.01" y2="18"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="h6 fw-bold mb-1">De cero a producción</h2>
+                  <p class="small text-muted mb-0">
+                    Diseño, backend, seguridad, base de datos y despliegue en servidor propio controlando cada pieza.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="mb-4">
+      <!-- APPS DESTACADAS (dinámicas desde BD si hay apps activas) -->
+      <section class="section-block" th:if="${featuredApps != null and !featuredApps.isEmpty()}">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Proyectos descargables</div>
+            <h2 class="section-title">Aplicaciones disponibles</h2>
+          </div>
+          <a class="section-link" th:href="@{/descargas}">
+            Ir a descargas e instalación &rarr;
+          </a>
+        </div>
+
         <div class="row g-4">
-          <div class="col-12 col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light card-accent">
-              <div class="card-body p-4">
-                <h2 class="h4 fw-bold mb-3">📖 Blog</h2>
-                <p class="card-text text-muted">
-                  Mis apuntes, pruebas y errores del día a día.
+          <div class="col-12 col-md-6 col-lg-4" th:each="app, stat : ${featuredApps}" th:if="${stat.index < 6}">
+            <article class="lab-card lab-card-accent">
+              <div class="lab-card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <span class="tech-badge">Android · APK</span>
+                </div>
+                <h3 class="h5 fw-bold mb-2" th:text="${app.appName}">Nombre de la app</h3>
+                <p class="text-muted small mb-4" th:text="${app.description}">
+                  Descripción breve de la aplicación.
                 </p>
-                <a class="text-decoration-none fw-bold" th:href="@{/blog}"
-                  >Ir al blog &rarr;</a
-                >
+                <div class="mt-auto d-flex align-items-center gap-2">
+                  <a
+                    class="btn btn-primary btn-sm px-3 flex-grow-1 text-nowrap"
+                    th:href="@{/descargar/{id}(id=${app.id})}"
+                    th:aria-label="'Descargar ' + ${app.appName}"
+                  >
+                    Descargar APK
+                  </a>
+                  <a class="btn btn-soft-amber btn-sm text-nowrap" th:href="@{/descargas}">
+                    Guía
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAJO EL CAPÓ: Arquitectura real de labjc.es -->
+      <section class="section-block">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Ingeniería del sitio</div>
+            <h2 class="section-title">Bajo el capó de labjc.es</h2>
+          </div>
+          <a
+            class="section-link"
+            href="https://github.com/jcarlosx69/labjc-web"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Explorar el código en GitHub &rarr;
+          </a>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="lab-card">
+              <div class="lab-card-body">
+                <span class="tech-badge mb-3 align-self-start">Backend</span>
+                <h3 class="h6 fw-bold mb-2">Spring Boot 3 + JPA</h3>
+                <p class="small text-muted mb-0">
+                  Java 17, Thymeleaf para vistas ligeras y persistencia en MariaDB gestionada con Spring Data JPA.
+                </p>
               </div>
             </div>
           </div>
 
-          <div class="col-12 col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light card-accent">
-              <div class="card-body p-4">
-                <h2 class="h4 fw-bold mb-3">💾 Descargas</h2>
-                <p class="card-text text-muted">
-                  Herramientas y aplicaciones creadas con Java.
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="lab-card">
+              <div class="lab-card-body">
+                <span class="tech-badge tech-badge-amber mb-3 align-self-start">API + Admin</span>
+                <h3 class="h6 fw-bold mb-2">Spring Security &amp; JWT</h3>
+                <p class="small text-muted mb-0">
+                  Autenticación stateless con tokens JWT y CORS para el panel de administración independiente en React.
                 </p>
-                <a class="text-decoration-none fw-bold" th:href="@{/descargas}"
-                  >Ver apps &rarr;</a
-                >
               </div>
             </div>
           </div>
 
-          <div class="col-12 col-md-4">
-            <div class="card h-100 shadow-sm border-0 bg-light card-accent">
-              <div class="card-body p-4">
-                <h2 class="h4 fw-bold mb-3">👋 Contacto</h2>
-                <p class="card-text text-muted">
-                  ¿Tienes alguna idea o sugerencia?
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="lab-card">
+              <div class="lab-card-body">
+                <span class="tech-badge mb-3 align-self-start">Protección</span>
+                <h3 class="h6 fw-bold mb-2">Anti-spam y Rate Limit</h3>
+                <p class="small text-muted mb-0">
+                  Limitación por IP real tras Cloudflare, protección CSRF, honeypot y validación estricta de ficheros.
                 </p>
-                <a class="text-decoration-none fw-bold" th:href="@{/contacto}"
-                  >Escribirme &rarr;</a
-                >
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="lab-card">
+              <div class="lab-card-body">
+                <span class="tech-badge tech-badge-amber mb-3 align-self-start">Calidad</span>
+                <h3 class="h6 fw-bold mb-2">Tests MockMvc &amp; E2E</h3>
+                <p class="small text-muted mb-0">
+                  Batería automatizada con JUnit 5, H2 en memoria, pruebas de integración y flujos E2E con Selenium.
+                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </div>
-    <!-- Modal Bootstrap -->
+
+      <!-- ÚLTIMAS NOTAS DEL BLOG -->
+      <section class="section-block" th:if="${recentPosts != null and !recentPosts.isEmpty()}">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Cuaderno de notas</div>
+            <h2 class="section-title">Últimas entradas del blog</h2>
+          </div>
+          <a class="section-link" th:href="@{/blog}">
+            Ver todas las notas &rarr;
+          </a>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-12 col-md-6 col-lg-4" th:each="post : ${recentPosts}">
+            <article class="lab-card lab-card-amber">
+              <div class="lab-card-body">
+                <div class="card-meta mb-2">
+                  <time th:text="${#temporals.format(post.createdAt, 'dd/MM/yyyy')}">01/01/2025</time>
+                  <span>&middot;</span>
+                  <span th:text="${post.readingTimeMinutes} + ' min de lectura'">3 min de lectura</span>
+                </div>
+                <h3 class="h5 fw-bold mb-2">
+                  <a
+                    th:href="@{/blog/{id}(id=${post.id})}"
+                    class="text-decoration-none text-reset"
+                    th:text="${post.title}"
+                  >Título del post</a>
+                </h3>
+                <p class="text-muted small mb-4" th:text="${post.excerpt}">
+                  Extracto del artículo…
+                </p>
+                <div class="mt-auto">
+                  <a
+                    class="section-link"
+                    th:href="@{/blog/{id}(id=${post.id})}"
+                  >
+                    Leer artículo &rarr;
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA FINAL DE CONTACTO -->
+      <section class="section-block">
+        <div class="lab-callout lab-callout-amber d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+          <div>
+            <h2 class="h5 fw-bold mb-1">¿Alguna idea, duda con las apps o propuesta?</h2>
+            <p class="text-muted mb-0 small">
+              Si quieres comentar un proyecto, avisar de algún fallo en los tests del SCS o saludar, estaré encantado de leerte.
+            </p>
+          </div>
+          <div class="flex-shrink-0">
+            <a class="btn btn-navy px-4" th:href="@{/contacto}">Escribirme &rarr;</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal Sobre este proyecto -->
     <div
       class="modal fade"
       id="modalProyecto"
@@ -112,26 +335,35 @@
     >
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow">
-          <div class="modal-header">
-            <h5 class="modal-title" id="modalProyectoLabel">Sobre labjc.es</h5>
+          <div class="modal-header modal-header-navy">
+            <h5 class="modal-title text-white" id="modalProyectoLabel">Sobre labjc.es</h5>
             <button
               type="button"
-              class="btn-close"
+              class="btn-close btn-close-white"
               data-bs-dismiss="modal"
               aria-label="Cerrar"
             ></button>
           </div>
-          <div class="modal-body">
+          <div class="modal-body p-4">
             <p>
               Este proyecto ha sido desarrollado con
-              <strong>Java y Spring Boot</strong>, desplegado en un servidor
-              propio con <strong>Cloudflare Tunnel</strong> y mejorado
-              visualmente utilizando <strong>Bootstrap 5</strong>.
+              <strong>Java 17, Spring Boot, Thymeleaf y MariaDB</strong>,
+              desplegado en un servidor propio tras
+              <strong>Cloudflare Tunnel</strong> y acompañado de una API
+              protegida con <strong>JWT</strong> para administración.
             </p>
-            <p class="mb-0 text-muted small">
+            <p class="mb-3 text-muted small">
               Forma parte de mi evolución profesional del mundo de la
-              carpintería al desarrollo de software.
+              carpintería al desarrollo de software mientras curso 2.º de DAM.
             </p>
+            <a
+              class="btn btn-outline-navy btn-sm"
+              href="https://github.com/jcarlosx69/labjc-web"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ver repositorio en GitHub &rarr;
+            </a>
           </div>
           <div class="modal-footer">
             <button
@@ -145,6 +377,7 @@
         </div>
       </div>
     </div>
+
     <footer th:replace="~{layout :: footer}"></footer>
   </body>
 </html>
