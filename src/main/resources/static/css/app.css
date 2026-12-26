@@ -289,6 +289,7 @@ main {
 
 /* --- HERO PORTADA --- */
 .page-shell {
+  width: 100%;
   max-width: 1120px;
   margin: 0 auto;
   padding: 2.25rem 1.25rem 3.5rem;
@@ -566,6 +567,7 @@ main {
 
 /* --- DETALLE DE ARTÍCULO (EDITORIAL) --- */
 .article-surface {
+  overflow-wrap: anywhere;
   background: var(--labjc-surface);
   border: 1px solid var(--labjc-border);
   border-radius: var(--labjc-radius-lg);
@@ -648,6 +650,35 @@ main {
   height: auto;
   border-radius: var(--labjc-radius-sm);
   margin: 1.25rem 0;
+}
+
+
+/* Tablas de los artículos: si no caben, se desplazan en horizontal */
+.post-content table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+}
+
+.post-content th,
+.post-content td {
+  /* Anula el "anywhere" de .article-surface: en una tabla
+     partiría las palabras por la mitad */
+  overflow-wrap: normal;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--labjc-border-strong);
+  text-align: left;
+  vertical-align: top;
+}
+
+.post-content th {
+  background: var(--labjc-cyan-soft);
+  color: var(--labjc-navy);
+  font-weight: 600;
 }
 
 /* --- FORMULARIO DE CONTACTO --- */
