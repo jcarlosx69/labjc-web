@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Fragmento: tarjeta de la versión web (PWA) de un test.
+  La PWA NO la sirve labjc-web: está en https://test.labjc.es/<categoria>/
+  Aquí solo se enlaza.
+  Parámetros:
+    categoria -> tramo de la URL, p. ej. 'celador'
+    nombre    -> texto visible, p. ej. 'Celador'
+-->
+<div th:fragment="tarjeta-pwa(categoria, nombre)" class="col-12 col-md-6 col-lg-4">
+  <!-- Misma base que las tarjetas de los APK (lab-card), pero con el acento
+       ámbar para distinguir de un vistazo la versión web de la de Android -->
+  <article class="lab-card lab-card-amber">
+    <div class="lab-card-body">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <span class="tech-badge tech-badge-amber">iPhone · Web</span>
+        <span class="font-mono small text-muted">Sin descarga</span>
+      </div>
+
+      <h3 class="h4 fw-bold mb-2" th:text="|Test de ${nombre}|">
+        Test de Celador
+      </h3>
+
+      <p class="text-muted mb-3">
+        Se abre directamente en Safari o en cualquier otro navegador,
+        también en Android y en el ordenador.
+      </p>
+
+      <!-- iOS no muestra ningún aviso automático para instalar la app,
+           así que se explica el paso a mano -->
+      <p class="small text-muted mb-4">
+        <strong class="text-dark">Para instalarla en el iPhone:</strong>
+        ábrela en Safari, pulsa <em>Compartir</em> y elige
+        <em>«Añadir a pantalla de inicio»</em>.
+      </p>
+
+      <!-- mt-auto empuja el botón abajo, alineado con los de las otras tarjetas -->
+      <div class="mt-auto pt-2 d-flex">
+        <!-- Enlace externo: pestaña nueva y sin acceso a window.opener -->
+        <a
+          class="btn btn-navy px-3 flex-grow-1"
+          th:href="|https://test.labjc.es/${categoria}/|"
+          target="_blank"
+          rel="noopener"
+        >
+          Abrir versión web
+          <!-- Solo para lectores de pantalla -->
+          <span class="visually-hidden" th:text="|del test de ${nombre} (se abre en una pestaña nueva)|">
+            (se abre en una pestaña nueva)
+          </span>
+        </a>
+      </div>
+    </div>
+  </article>
+</div>
+
+</body>
+</html>
