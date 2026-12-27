@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Comprueba el comportamiento de producción con el panel nuevo apagado
  * (labjc.admin.web.enabled=false): ni la página ni su API responden,
- * pero lo que usa admin.labjc.es sigue funcionando.
+ * pero el login y las estadísticas siguen funcionando.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -74,7 +74,7 @@ class AdminDisabledMvcTest {
     }
 
     @Test
-    @DisplayName("El login y las estadísticas de admin.labjc.es siguen funcionando")
+    @DisplayName("El login y las estadísticas siguen funcionando")
     void loginYEstadisticas_siguenActivos() throws Exception {
         mockMvc.perform(post("/api/admin/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

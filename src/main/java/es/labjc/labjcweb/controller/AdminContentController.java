@@ -24,8 +24,8 @@ import java.util.Map;
  *
  * Usa el mismo interruptor que la página /admin: si labjc.admin.web.enabled no es
  * true, Spring no crea este controlador y sus rutas no existen (404 aunque el
- * token sea válido). El login y las estadísticas no dependen de él porque
- * también los usa admin.labjc.es.
+ * token sea válido). El login y las estadísticas no dependen de él y siguen
+ * activos, protegidos con límite de intentos y token.
  */
 @RestController
 @ConditionalOnProperty(name = "labjc.admin.web.enabled", havingValue = "true")
