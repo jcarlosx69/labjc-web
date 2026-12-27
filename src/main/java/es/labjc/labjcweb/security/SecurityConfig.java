@@ -13,9 +13,6 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
@@ -24,7 +21,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -75,8 +71,9 @@ public class SecurityConfig {
                 }
             }, CsrfFilter.class)
 
-            // Configuración CORS para permitir peticiones desde el panel React
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            // Sin configuración CORS a propósito: /admin y su API comparten
+            // dominio, así que ningún otro origen necesita permiso. Con una
+            // lista de orígenes, tras el túnel se rechazaba al propio labjc.es.
 
             // Sin sesiones HTTP: cada petición se autentica con el token JWT
             .sessionManagement(session ->
@@ -123,29 +120,5 @@ public class SecurityConfig {
                              UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
-    }
-
-    /**
-     * Configuración CORS: permite peticiones desde el panel React local (dev)
-     * y desde admin.labjc.es (producción).
-     * Ajusta los orígenes según tu dominio final.
-     */
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-
-        // Orígenes permitidos: React en local y el subdominio admin en producción
-        config.setAllowedOrigins(List.of(
-            "http://localhost:3000",     // React dev server
-            "https://admin.labjc.es"    // Panel admin en producción
-        ));
-
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/api/**", config);
-        return source;
     }
 }
