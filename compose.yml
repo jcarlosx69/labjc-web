@@ -7,8 +7,10 @@ services:
       MARIADB_DATABASE: labjc_db
       MARIADB_USER: labjc
       MARIADB_PASSWORD: labjc
+    # Solo accesible desde este equipo: las credenciales son de desarrollo
+    # y no deben quedar expuestas al resto de la red
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
       - labjc_data:/var/lib/mysql
 
