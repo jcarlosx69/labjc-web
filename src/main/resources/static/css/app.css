@@ -422,7 +422,9 @@ main {
 .spec-list {
   list-style: none;
   padding: 0;
-  margin: 0;
+  /* Separa la última línea del pie del panel: en móvil no sobra altura
+     y quedaban pegados */
+  margin: 0 0 1rem;
   display: grid;
   gap: 0.72rem;
   font-size: 0.87rem;
